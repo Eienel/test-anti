@@ -1,25 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XPLO | Web3 Market Maker Matching &amp; Liquidity Mandates</title>
-  <meta name="description" content="XPLO connects Web3 products and token teams across Solana, Ethereum, Base, Arbitrum, and major exchanges with vetted institutional market makers." />
+  <title>XPLO | Web3 Market Maker Matching</title>
+  <meta name="description" content="Compare retainer fees, token loan terms, and exchange coverage across vetted Web3 market makers. Multi-chain DEX and CEX liquidity matching." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2308080a'/%3E%3Cpath d='M7 9h16l-2 3H5l2-3zm2 5.5h16l2 3H11l-2-3zm-2 5.5h16l-2 3H5l2-3z' fill='%23f5f5f7'/%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000000'/%3E%3Cpath d='M7 9h16l-2 3H5l2-3zm2 5.5h16l2 3H11l-2-3zm-2 5.5h16l-2 3H5l2-3z' fill='%23ededed'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Scroll Progress Hairline -->
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
 
-  <!-- Fixed Translucent Navigation -->
-  <header class="site-header" id="siteHeader">
-    <div class="container nav-inner">
+  <!-- Fixed Architectural Header -->
+  <header class="site-header">
+    <div class="header-inner">
       <a href="#top" class="brand" aria-label="XPLO Home">
-        <span class="brand-mark" aria-hidden="true">
+        <span class="brand-icon" aria-hidden="true">
           <span></span>
           <span></span>
           <span></span>
@@ -29,495 +28,329 @@
 
       <nav aria-label="Primary Navigation">
         <ul class="nav-links">
-          <li><a href="#match-engine">Match Engine</a></li>
-          <li><a href="#architecture">Architecture</a></li>
-          <li><a href="#depth-telemetry">Depth Telemetry</a></li>
-          <li><a href="#process">How It Works</a></li>
+          <li><a href="#calculator">Calculator</a></li>
+          <li><a href="#directory">Directory</a></li>
+          <li><a href="#workflow">Workflow</a></li>
+          <li><a href="#faq">FAQ</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
-        <div class="status-readout" title="Active multi-chain liquidity coverage">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>42 DESKS · MULTI-CHAIN</span>
-        </div>
-        <button type="button" class="btn btn-light btn-sm btn-nav-cta magnetic" id="openRequestModalNav">
-          Request Match
-        </button>
+        <button type="button" class="btn btn-secondary" id="navDeskBtn">Partner Desk</button>
+        <button type="button" class="btn btn-primary" id="navBriefBtn">Submit Brief</button>
       </div>
     </div>
   </header>
 
-  <main id="top">
-    <!-- Hero Section: Matte Obsidian -->
-    <section class="hero" data-theme="dark">
-      <div class="studio-atmosphere" aria-hidden="true">
-        <div class="smoke-plume smoke-plume-1"></div>
-        <div class="smoke-plume smoke-plume-2"></div>
-        <div class="smoke-plume smoke-plume-3"></div>
-        <div class="light-strip light-strip-1"></div>
-        <div class="light-strip light-strip-2"></div>
-        <div class="light-strip-hairline"></div>
-      </div>
-      <div class="container">
-        <div class="hero-top">
-          <p class="hero-kicker">WEB3 LIQUIDITY MATCHING // MULTI-CHAIN + CEX</p>
-          <h1 class="hero-title">
-            <span class="line-mask"><span class="line-inner">Liquidity, matched</span></span>
-            <span class="line-mask"><span class="line-inner">with precision.</span></span>
-          </h1>
-          <p class="hero-subtitle">
-            XPLO connects Web3 products with vetted institutional market makers across Solana, Ethereum, L2s, and centralized exchanges. Transparent deal terms, verifiable depth, and direct introductions.
-          </p>
-          <div class="hero-cta-row">
-            <a href="#match-engine" class="btn btn-light magnetic" id="heroLaunchBtn">Launch Match Finder</a>
-            <button type="button" class="btn btn-outline-light magnetic" id="heroDeskApplyBtn">Partner as a Market Maker</button>
-          </div>
-        </div>
+  <main id="top" class="page-frame">
+    <!-- Hero Grid Cell -->
+    <section class="grid-section hero-cell">
+      <span class="crosshair crosshair-bl" aria-hidden="true"></span>
+      <span class="crosshair crosshair-br" aria-hidden="true"></span>
 
-        <figure class="hero-stage" id="heroStage">
-          <img
-            src="assets/hero-monolith.jpg"
-            alt="Matte black anodized aluminum hardware monolith with three angled precision vents"
-            id="heroImage"
-          />
-          <figcaption class="hero-stage-caption">
-            <span>SYS // XPLO MATCH ENGINE v2.4</span>
-            <span>MULTI-CHAIN DEX + TIER-1 CEX LIQUIDITY</span>
-          </figcaption>
-        </figure>
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="studio-smoke"></div>
+        <div class="white-strip"></div>
+        <div class="white-strip-edge"></div>
       </div>
 
-      <!-- Architectural Metrics Band -->
-      <div class="metrics-band">
-        <div class="container">
-          <div class="metrics-grid">
-            <div class="metric-cell reveal">
-              <span class="metric-value" data-count-target="4.8" data-prefix="$" data-suffix="B+">$4.8B+</span>
-              <span class="metric-label">Matched Liquidity Volume</span>
-            </div>
-            <div class="metric-cell reveal reveal-delay-1">
-              <span class="metric-value" data-count-target="42" data-prefix="" data-suffix="">42</span>
-              <span class="metric-label">Vetted Market Making Desks</span>
-            </div>
-            <div class="metric-cell reveal reveal-delay-2">
-              <span class="metric-value" data-count-target="14" data-prefix="" data-suffix="+">14+</span>
-              <span class="metric-label">Chains &amp; Exchanges Covered</span>
-            </div>
-            <div class="metric-cell reveal reveal-delay-3">
-              <span class="metric-value" data-count-target="0.08" data-prefix="" data-suffix="%">0.08%</span>
-              <span class="metric-label">Median Quoted Spread at +/-2%</span>
-            </div>
-          </div>
+      <div class="hero-content">
+        <h1 class="hero-title">Match your token with the right market maker.</h1>
+        <p class="hero-lead">
+          XPLO standardizes liquidity briefs across Solana, Ethereum, L2s, and centralized exchanges so Web3 teams compare real terms side by side before signing.
+        </p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="heroBriefBtn">Submit a liquidity brief</button>
+          <a href="#calculator" class="btn btn-secondary btn-lg">Compare deal structures</a>
         </div>
       </div>
 
-      <!-- Kinetic Multi-Chain Marquee -->
-      <div class="marquee-band" aria-label="Supported Networks and Exchanges">
-        <div class="marquee-track">
-          <span class="marquee-item">SOLANA <span class="marquee-sep"></span></span>
-          <span class="marquee-item">ETHEREUM <span class="marquee-sep"></span></span>
-          <span class="marquee-item">BASE <span class="marquee-sep"></span></span>
-          <span class="marquee-item">ARBITRUM <span class="marquee-sep"></span></span>
-          <span class="marquee-item">SUI <span class="marquee-sep"></span></span>
-          <span class="marquee-item">HYPERLIQUID <span class="marquee-sep"></span></span>
-          <span class="marquee-item">BINANCE <span class="marquee-sep"></span></span>
-          <span class="marquee-item">BYBIT <span class="marquee-sep"></span></span>
-          <span class="marquee-item">OKX <span class="marquee-sep"></span></span>
-          <span class="marquee-item">JUPITER <span class="marquee-sep"></span></span>
-          <span class="marquee-item">UNISWAP <span class="marquee-sep"></span></span>
-          <span class="marquee-item">RAYDIUM <span class="marquee-sep"></span></span>
-          <!-- Seamless Loop Duplicate -->
-          <span class="marquee-item" aria-hidden="true">SOLANA <span class="marquee-sep"></span></span>
-          <span class="marquee-item" aria-hidden="true">ETHEREUM <span class="marquee-sep"></span></span>
-          <span class="marquee-item" aria-hidden="true">BASE <span class="marquee-sep"></span></span>
-          <span class="marquee-item" aria-hidden="true">ARBITRUM <span class="marquee-sep"></span></span>
-          <span class="marquee-item" aria-hidden="true">SUI <span class="marquee-sep"></span></span>
-          <span class="marquee-item" aria-hidden="true">HYPERLIQUID <span class="marquee-sep"></span></span>
-          <span class="marquee-item" aria-hidden="true">BINANCE <span class="marquee-sep"></span></span>
-          <span class="marquee-item" aria-hidden="true">BYBIT <span class="marquee-sep"></span></span>
-          <span class="marquee-item" aria-hidden="true">OKX <span class="marquee-sep"></span></span>
-          <span class="marquee-item" aria-hidden="true">JUPITER <span class="marquee-sep"></span></span>
-          <span class="marquee-item" aria-hidden="true">UNISWAP <span class="marquee-sep"></span></span>
-          <span class="marquee-item" aria-hidden="true">RAYDIUM <span class="marquee-sep"></span></span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive Matching Engine: Gallery Alabaster -->
-    <section class="section-light" id="match-engine" data-theme="light">
-      <div class="container">
-        <div class="section-header reveal">
-          <div>
-            <span class="section-eyebrow">01 / INTERACTIVE MATCHING CONSOLE</span>
-            <h2 class="section-title">Pair your Web3 product with the right market maker.</h2>
+      <!-- Interactive Term Sheet Preview Window -->
+      <div class="spec-window">
+        <div class="spec-window-bar">
+          <div class="window-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
           </div>
-
-          <div class="segmented-control" id="roleToggle" data-mode="protocol" role="tablist" aria-label="Matching Mode">
-            <span class="segmented-thumb" aria-hidden="true"></span>
-            <button type="button" class="segmented-btn is-active" id="modeProtocolBtn" role="tab" aria-selected="true">
-              Web3 Products
-            </button>
-            <button type="button" class="segmented-btn" id="modeMmBtn" role="tab" aria-selected="false">
-              Market Makers
-            </button>
+          <div class="spec-tabs" role="tablist" aria-label="Deal Structure Preview">
+            <button type="button" class="spec-tab is-active" data-spec="retainer" role="tab" aria-selected="true">retainer.json</button>
+            <button type="button" class="spec-tab" data-spec="loan" role="tab" aria-selected="false">token-loan.json</button>
+            <button type="button" class="spec-tab" data-spec="hybrid" role="tab" aria-selected="false">hybrid.json</button>
           </div>
         </div>
-
-        <div class="matcher-shell">
-          <!-- Left Filter / Mandate Configurator -->
-          <aside class="matcher-controls reveal" aria-label="Mandate Parameters">
-            <div class="control-block">
-              <label class="control-label" for="networkSelect">
-                <span>Primary Network</span>
-                <span>01</span>
-              </label>
-              <select id="networkSelect" class="control-select">
-                <option value="all">All Ecosystems (Multi-Chain)</option>
-                <option value="solana">Solana</option>
-                <option value="evm">Ethereum / Base / Arbitrum</option>
-                <option value="cex">Centralized Exchanges (CEX)</option>
-                <option value="alt">Sui / Hyperliquid / Alt-L1</option>
-              </select>
+        <div class="spec-window-body">
+          <pre class="spec-code-pane" id="specCodePane"></pre>
+          <div class="spec-summary-pane">
+            <div>
+              <h2 class="spec-summary-title" id="specSummaryTitle">Monthly Retainer (MMaaS)</h2>
+              <p class="spec-summary-desc" id="specSummaryDesc">
+                You keep 100% custody of your tokens on your own exchange accounts via trade-only API keys and pay a predictable monthly desk fee.
+              </p>
             </div>
-
-            <div class="control-block">
-              <label class="control-label" for="categorySelect">
-                <span>Product Category</span>
-                <span>02</span>
-              </label>
-              <select id="categorySelect" class="control-select">
-                <option value="all">All Web3 Categories</option>
-                <option value="spot">Spot Token Launch / TGE</option>
-                <option value="perps">Perpetuals &amp; Derivatives</option>
-                <option value="stable">Stablecoins &amp; RWA</option>
-                <option value="lst">DeFi Yield &amp; Staking</option>
-              </select>
-            </div>
-
-            <div class="control-block">
-              <div class="control-label">
-                <span>Target Venues</span>
-                <span>03</span>
-              </div>
-              <div class="chip-group" id="venueChips" role="group" aria-label="Target Venues">
-                <button type="button" class="chip is-selected" data-venue="Binance">Binance</button>
-                <button type="button" class="chip is-selected" data-venue="Jupiter">Jupiter</button>
-                <button type="button" class="chip" data-venue="Bybit">Bybit</button>
-                <button type="button" class="chip" data-venue="Uniswap">Uniswap</button>
-                <button type="button" class="chip" data-venue="Hyperliquid">Hyperliquid</button>
-                <button type="button" class="chip" data-venue="Raydium">Raydium</button>
-              </div>
-            </div>
-
-            <div class="control-block">
-              <div class="control-label">
-                <span>Liquidity Tier</span>
-                <span>04</span>
-              </div>
-              <div class="chip-group" id="tierChips" role="group" aria-label="Liquidity Tier">
-                <button type="button" class="chip" data-tier="all">Any Size</button>
-                <button type="button" class="chip is-selected" data-tier="mid">$2M - $10M</button>
-                <button type="button" class="chip" data-tier="seed">$500K - $2M</button>
-                <button type="button" class="chip" data-tier="inst">$10M+</button>
-              </div>
-            </div>
-
-            <div class="control-block">
-              <label class="control-label" for="structureSelect">
-                <span>Deal Structure</span>
-                <span>05</span>
-              </label>
-              <select id="structureSelect" class="control-select">
-                <option value="all">All Deal Structures</option>
-                <option value="retainer">Monthly Retainer</option>
-                <option value="option">Token Loan + Call Option</option>
-                <option value="feeshare">Hybrid / Fee-Share</option>
-              </select>
-            </div>
-          </aside>
-
-          <!-- Right Ranked Results Column -->
-          <div>
-            <div class="matcher-summary-bar">
-              <span class="result-count" id="resultCountLabel">SHOWING 6 VETTED MARKET MAKERS</span>
-              <button type="button" class="reset-link" id="resetFiltersBtn">Reset Parameters</button>
-            </div>
-            <div class="results-list" id="resultsList" aria-live="polite">
-              <!-- Dynamically rendered by app.js -->
-            </div>
+            <div class="spec-pill-row" id="specPills"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Editorial Craft & Hardware Precision: Deep Obsidian -->
-    <section class="section-dark" id="architecture" data-theme="dark">
-      <div class="studio-atmosphere" aria-hidden="true">
-        <div class="smoke-plume smoke-plume-2"></div>
-        <div class="light-strip light-strip-1"></div>
-      </div>
-      <div class="container">
-        <div class="section-header reveal">
-          <div>
-            <span class="section-eyebrow">02 / ARCHITECTURAL STANDARD</span>
-            <h2 class="section-title">Engineered for transparent deals, without opaque middlemen.</h2>
+    <!-- Row 2: Real Deal Cost Calculator + Live Orderbook Spread Visualizer -->
+    <section class="grid-section split-2" id="calculator">
+      <span class="crosshair crosshair-bl" aria-hidden="true"></span>
+      <span class="crosshair crosshair-br" aria-hidden="true"></span>
+
+      <!-- Left: Retainer vs Token Loan Cost Calculator -->
+      <div class="grid-cell reveal">
+        <span class="cell-kicker">Deal Cost Estimator</span>
+        <h2 class="cell-heading">See the real cost of a "free" token loan.</h2>
+        <p class="cell-copy">
+          Many first-time founders pick a token loan to save cash upfront, without realizing what a 1.5% call option costs if the token rallies.
+        </p>
+
+        <div class="calc-group">
+          <div class="calc-label-row">
+            <span>Token FDV at Launch</span>
+            <span id="fdvReadout">$50M</span>
           </div>
-          <p class="section-lead">
-            Most liquidity agreements fail on predatory call options and unverifiable spreads. XPLO replaces cold Telegram intros with standardized, measurable terms.
+          <input type="range" id="fdvSlider" class="range-slider" min="10" max="200" step="5" value="50" aria-label="Token FDV at Launch in millions" />
+        </div>
+
+        <div class="calc-group">
+          <div class="calc-label-row">
+            <span>Token Price Outcome (12 Months)</span>
+            <span id="multReadout">2.5x</span>
+          </div>
+          <input type="range" id="multSlider" class="range-slider" min="0.5" max="5" step="0.25" value="2.5" aria-label="12 month token price multiplier" />
+        </div>
+
+        <div class="calc-compare">
+          <div class="calc-box">
+            <p class="calc-box-label">Retainer (12 mo)</p>
+            <p class="calc-box-val" id="retainerCost">$96,000</p>
+            <p class="calc-box-sub">$8k/mo avg · 0% dilution</p>
+          </div>
+          <div class="calc-box">
+            <p class="calc-box-label">1.5% Loan + 1.5x Option</p>
+            <p class="calc-box-val" id="loanCost">$750,000</p>
+            <p class="calc-box-sub" id="loanSub">Upside given to desk</p>
+          </div>
+        </div>
+        <p class="calc-note" id="calcTakeaway">
+          At 2.5x, the call option costs $654,000 more in surrendered upside than paying a monthly retainer.
+        </p>
+      </div>
+
+      <!-- Right: Monochrome Orderbook Spread Visualizer -->
+      <div class="grid-cell reveal">
+        <span class="cell-kicker">Orderbook Impact</span>
+        <h2 class="cell-heading">Tighter spreads, lower slippage.</h2>
+        <p class="cell-copy">
+          Toggle between an unmanaged launch orderbook and an active two-sided market making mandate.
+        </p>
+
+        <div class="book-toolbar">
+          <span class="mono" style="font-size: 0.76rem; color: var(--fg-muted);" id="bookPairLabel">TOKEN / USDC · CEX + DEX</span>
+          <div class="seg-switch" role="group" aria-label="Orderbook state">
+            <button type="button" id="bookPreBtn">Unmanaged</button>
+            <button type="button" id="bookPostBtn" class="is-active">With Market Maker</button>
+          </div>
+        </div>
+
+        <div class="canvas-box">
+          <canvas id="depthCanvas" aria-label="Monochrome orderbook depth curve"></canvas>
+        </div>
+
+        <div class="book-metrics">
+          <div class="book-metric">
+            <span>Spread</span>
+            <strong id="statSpread">0.08%</strong>
+          </div>
+          <div class="book-metric">
+            <span>+/-2% Depth</span>
+            <strong id="statDepth">$1.2M</strong>
+          </div>
+          <div class="book-metric">
+            <span>$100K Slippage</span>
+            <strong id="statSlippage">0.15%</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 3: Multi-Chain Matching Directory -->
+    <section class="grid-section" id="directory">
+      <span class="crosshair crosshair-bl" aria-hidden="true"></span>
+      <span class="crosshair crosshair-br" aria-hidden="true"></span>
+
+      <div class="matrix-header reveal">
+        <div>
+          <span class="cell-kicker">Matching Matrix</span>
+          <h2 class="cell-heading" style="margin-bottom: 6px;">Filter desks by chain, venues, and deal model.</h2>
+          <p class="cell-copy" style="margin-bottom: 0; max-width: 560px;">
+            Switch views to explore representative desk profiles or submit your own product brief for direct matching.
           </p>
         </div>
 
-        <div class="editorial-grid">
-          <article class="editorial-frame reveal sheen-card">
-            <div class="editorial-frame-img">
-              <img
-                src="assets/hardware-dial.jpg"
-                alt="Retro precision brushed aluminum rotary dial and mechanical gauge"
-              />
-            </div>
-            <div class="editorial-frame-body">
-              <p class="editorial-frame-code">CALIBRATION // SLA PARAMETERS</p>
-              <h3 class="editorial-frame-title">Tactile control over every basis point.</h3>
-              <p class="editorial-frame-text">
-                Define exact bid-ask depth targets, inventory caps, and reporting rules before signing. Both sides review the same clear term sheet with zero hidden clauses.
-              </p>
-            </div>
-          </article>
+        <div class="seg-switch" role="tablist" aria-label="Directory Mode">
+          <button type="button" id="modeProductsBtn" class="is-active" role="tab" aria-selected="true">For Web3 Products</button>
+          <button type="button" id="modeDesksBtn" role="tab" aria-selected="false">For Market Makers</button>
+        </div>
+      </div>
 
-          <article class="editorial-frame reveal reveal-delay-1 sheen-card">
-            <div class="editorial-frame-img">
-              <img
-                src="assets/solana-blocks.jpg"
-                alt="Three staggered white ceramic and smoked glass slabs in gallery lighting"
-              />
-            </div>
-            <div class="editorial-frame-body">
-              <p class="editorial-frame-code">TOPOLOGY // MULTI-VENUE ROUTING</p>
-              <h3 class="editorial-frame-title">Unified across CEX orderbooks and on-chain DEXs.</h3>
-              <p class="editorial-frame-text">
-                Whether launching a token on Binance and Bybit or deepening pools on Solana, Base, and Ethereum, desks are matched by real venue coverage and uptime.
-              </p>
-            </div>
-          </article>
+      <div class="matrix-controls">
+        <div class="filter-row">
+          <select id="chainFilter" class="filter-select" aria-label="Filter by network">
+            <option value="all">All Networks</option>
+            <option value="solana">Solana</option>
+            <option value="evm">Ethereum / Base / Arbitrum</option>
+            <option value="cex">Tier-1 &amp; Tier-2 CEX</option>
+            <option value="alt">Sui / Hyperliquid</option>
+          </select>
+
+          <select id="modelFilter" class="filter-select" aria-label="Filter by deal model">
+            <option value="all">All Deal Models</option>
+            <option value="retainer">Monthly Retainer</option>
+            <option value="loan">Token Loan + Option</option>
+            <option value="hybrid">Hybrid</option>
+          </select>
         </div>
 
-        <div class="pillars-grid">
-          <div class="pillar-item reveal">
-            <p class="pillar-num">01 / DETERMINISTIC SCORING</p>
-            <h3 class="pillar-title">Verified Execution History</h3>
-            <p class="pillar-text">
-              Every market maker in the XPLO network is vetted on real orderbook uptime, spread discipline, and clean compliance standards.
+        <div class="filter-row" id="venueFilterRow" role="group" aria-label="Filter by venues">
+          <button type="button" class="chip is-selected" data-venue="Binance">Binance</button>
+          <button type="button" class="chip is-selected" data-venue="Jupiter">Jupiter</button>
+          <button type="button" class="chip" data-venue="Bybit">Bybit</button>
+          <button type="button" class="chip" data-venue="Uniswap">Uniswap</button>
+          <button type="button" class="chip" data-venue="Hyperliquid">Hyperliquid</button>
+        </div>
+      </div>
+
+      <div class="matrix-table">
+        <div class="matrix-row matrix-row-head">
+          <span id="colEntityHead">Desk Profile</span>
+          <span>Venues &amp; Chains</span>
+          <span>Deal Model</span>
+          <span>Fit</span>
+          <span>Action</span>
+        </div>
+        <div id="matrixRows" aria-live="polite"></div>
+      </div>
+
+      <div class="matrix-disclaimer">
+        <span id="matrixCount">Showing 5 representative profiles</span>
+        <span>Partner desk onboarding is open. Real desk names are disclosed under mutual NDA.</span>
+      </div>
+    </section>
+
+    <!-- Row 4: 3-Step Workflow -->
+    <section class="grid-section split-3" id="workflow">
+      <span class="crosshair crosshair-bl" aria-hidden="true"></span>
+      <span class="crosshair crosshair-br" aria-hidden="true"></span>
+
+      <div class="grid-cell reveal">
+        <p class="step-num">01</p>
+        <h3 class="step-title">Standardize your brief</h3>
+        <p class="step-desc">
+          Define target CEX/DEX venues, launch timeline, and whether you prefer a cash retainer or a token loan. No sensitive cap-table leaks.
+        </p>
+      </div>
+
+      <div class="grid-cell reveal">
+        <p class="step-num">02</p>
+        <h3 class="step-title">Compare real quotes</h3>
+        <p class="step-desc">
+          XPLO routes your brief to vetted desks that match your chain and stage, normalizing every proposal into one clear comparison sheet.
+        </p>
+      </div>
+
+      <div class="grid-cell reveal">
+        <p class="step-num">03</p>
+        <h3 class="step-title">Sign directly with clarity</h3>
+        <p class="step-desc">
+          Choose your partner, execute under clear SLA metrics (spread, 2% depth, uptime), and avoid predatory option clauses or wash-trading shops.
+        </p>
+      </div>
+    </section>
+
+    <!-- Row 5: Plain-English FAQ -->
+    <section class="grid-section" id="faq">
+      <span class="crosshair crosshair-bl" aria-hidden="true"></span>
+      <span class="crosshair crosshair-br" aria-hidden="true"></span>
+
+      <div class="faq-item is-open">
+        <button type="button" class="faq-trigger" aria-expanded="true">
+          <span>Is market making the same as crypto marketing?</span>
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-panel">
+          <div class="faq-content">
+            <p>
+              No. Marketing brings attention and organic buyers. Market making ensures that when buyers and sellers arrive on an exchange or DEX, there are continuous two-sided orders, tight spreads, and low slippage. Any firm promising fake trading volume or guaranteed price pumps is engaging in illegal manipulation.
             </p>
           </div>
-          <div class="pillar-item reveal reveal-delay-1">
-            <p class="pillar-num">02 / CLEAN MANDATES</p>
-            <h3 class="pillar-title">Side-by-Side Deal Comparison</h3>
-            <p class="pillar-text">
-              Compare monthly retainers, token loan sizes, and option strike schedules in one consistent format so founders never sign blind.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-trigger" aria-expanded="false">
+          <span>Do I need a market maker before listing on a CEX?</span>
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-panel">
+          <div class="faq-content">
+            <p>
+              Major exchanges (Binance, Bybit, OKX, Gate, MEXC) expect healthy orderbooks at launch and monitor spread, +/-2% depth, and quote uptime. Having a vetted, compliant market maker lined up before TGE prevents delisting warnings and severe launch-day slippage.
             </p>
           </div>
-          <div class="pillar-item reveal reveal-delay-2">
-            <p class="pillar-num">03 / CONTINUOUS TELEMETRY</p>
-            <h3 class="pillar-title">Live Proof of Depth</h3>
-            <p class="pillar-text">
-              Once matched, teams track +/-2% orderbook depth and spread compliance continuously across every active exchange and DEX pool.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button type="button" class="faq-trigger" aria-expanded="false">
+          <span>How do market makers partner with XPLO?</span>
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </button>
+        <div class="faq-panel">
+          <div class="faq-content">
+            <p>
+              Reputable trading desks register their chain coverage, venue APIs, minimum deal size, and compliance standards under a mutual introducer agreement. XPLO only sends pre-qualified project briefs that match their exact mandate criteria.
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Live Orderbook Depth Visualizer: Pure White -->
-    <section class="section-pure" id="depth-telemetry" data-theme="light">
-      <div class="container">
-        <div class="section-header reveal">
-          <div>
-            <span class="section-eyebrow">03 / LIVE DEPTH SIMULATION</span>
-            <h2 class="section-title">See what a market maker actually changes.</h2>
-          </div>
-          <p class="section-lead">
-            Toggle between an unmanaged token orderbook and an active XPLO market-making mandate to see spreads tighten and slippage drop.
-          </p>
-        </div>
-
-        <div class="depth-panel reveal">
-          <div class="depth-toolbar">
-            <div class="depth-meta">
-              <span class="depth-pair">TOKEN / USDC</span>
-              <span>AGGREGATED CEX + DEX BOOK</span>
-              <span id="depthTickStatus">STATE: POST-MATCH SLA</span>
-            </div>
-            <div class="depth-toggle" role="group" aria-label="Orderbook State Toggle">
-              <button type="button" id="bookPreBtn">Pre-Match (Thin)</button>
-              <button type="button" id="bookPostBtn" class="is-active">Post-Match (XPLO SLA)</button>
-            </div>
-          </div>
-
-          <div class="depth-canvas-wrap">
-            <canvas id="depthCanvas" aria-label="Animated monochrome orderbook depth curve"></canvas>
-          </div>
-
-          <div class="depth-stats-row">
-            <div class="depth-stat">
-              <p class="depth-stat-label">Bid / Ask Spread</p>
-              <p class="depth-stat-val" id="statSpread">0.07%</p>
-            </div>
-            <div class="depth-stat">
-              <p class="depth-stat-label">Depth Within +/-2%</p>
-              <p class="depth-stat-val" id="statDepth">$1,420,000</p>
-            </div>
-            <div class="depth-stat">
-              <p class="depth-stat-label">$100K Trade Slippage</p>
-              <p class="depth-stat-val" id="statSlippage">0.14%</p>
-            </div>
-            <div class="depth-stat">
-              <p class="depth-stat-label">Quote Uptime SLA</p>
-              <p class="depth-stat-val" id="statCadence">99.95%</p>
-            </div>
-          </div>
-        </div>
+    <!-- Row 6: Closing CTA -->
+    <section class="grid-section cta-cell">
+      <div>
+        <h2 class="cta-heading">Ready to structure your liquidity?</h2>
+        <p class="cell-copy" style="margin-bottom: 0;">
+          Submit a confidential project brief or register your market making desk.
+        </p>
       </div>
-    </section>
-
-    <!-- 3-Step Process + Plain-English Primer: Alabaster -->
-    <section class="section-light" id="process" data-theme="light">
-      <div class="container">
-        <div class="section-header reveal">
-          <div>
-            <span class="section-eyebrow">04 / EXECUTION WORKFLOW</span>
-            <h2 class="section-title">From mandate brief to live liquidity in 72 hours.</h2>
-          </div>
-        </div>
-
-        <div class="steps-grid">
-          <article class="step-card reveal">
-            <p class="step-index">STEP 01 // SPECIFICATION</p>
-            <div>
-              <h3 class="step-title">Submit Your Brief</h3>
-              <p class="step-desc">
-                Share your target chains, exchange listings, and liquidity budget. Sensitive treasury details stay confidential until mutual NDA approval.
-              </p>
-            </div>
-          </article>
-
-          <article class="step-card reveal reveal-delay-1">
-            <p class="step-index">STEP 02 // SHORTLIST &amp; BIDS</p>
-            <div>
-              <h3 class="step-title">Compare Standardized Offers</h3>
-              <p class="step-desc">
-                Receive apples-to-apples proposals from 3 to 5 matched market makers with clear retainer fees, loan terms, and verified uptime history.
-              </p>
-            </div>
-          </article>
-
-          <article class="step-card reveal reveal-delay-2">
-            <p class="step-index">STEP 03 // LIVE DEPLOYMENT</p>
-            <div>
-              <h3 class="step-title">Sign &amp; Monitor Live Depth</h3>
-              <p class="step-desc">
-                Execute directly with your selected desk and track ongoing bid-ask spreads and liquidity depth from one clean dashboard.
-              </p>
-            </div>
-          </article>
-        </div>
-
-        <!-- Plain-English Market Making Primer -->
-        <div class="primer-box reveal" id="primerAccordion">
-          <div class="primer-header">
-            <h3 class="primer-title">Market Making, Explained Plainly</h3>
-            <span class="serial-tag">FOUNDER REFERENCE // 03 NOTES</span>
-          </div>
-
-          <div class="accordion-item is-open">
-            <button type="button" class="accordion-trigger" aria-expanded="true">
-              <span>What does a Web3 market maker actually do?</span>
-              <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="accordion-panel">
-              <div class="accordion-content">
-                <p>
-                  Market making is not marketing or hype. A market maker continuously posts both buy and sell orders on exchanges and DEXs so real traders can buy or sell your token anytime without causing wild price crashes or huge slippage. Exchanges like Binance, Bybit, and OKX also require active market makers to keep listings healthy.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <button type="button" class="accordion-trigger" aria-expanded="false">
-              <span>How are market making deals usually structured?</span>
-              <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="accordion-panel">
-              <div class="accordion-content">
-                <p>
-                  Most deals follow one of two structures: a Monthly Retainer (the project provides the trading inventory and pays a fixed monthly software and desk fee, keeping full upside) or a Token Loan + Call Option (the project lends a small percentage of token supply to the market maker for 12 to 24 months with no upfront cash fee, giving the desk an option to purchase tokens at agreed strike prices).
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="accordion-item">
-            <button type="button" class="accordion-trigger" aria-expanded="false">
-              <span>Why use XPLO instead of reaching out cold?</span>
-              <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="accordion-panel">
-              <div class="accordion-content">
-                <p>
-                  Cold outreach leaves founders comparing incompatible spreadsheets and hidden option clauses. XPLO pre-vets market makers across chains and exchanges, standardizes every quote so terms are easy to compare, and aligns both sides on verifiable depth and uptime commitments.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Closing CTA: Obsidian -->
-    <section class="section-dark" data-theme="dark">
-      <div class="container">
-        <div class="closing-cta reveal">
-          <p class="hero-kicker">DIRECT INSTITUTIONAL ACCESS</p>
-          <h2 class="closing-title">Ready to deepen your orderbook?</h2>
-          <p class="closing-sub">
-            Submit a confidential liquidity brief or register your market making desk to receive vetted Web3 mandates.
-          </p>
-          <div class="hero-cta-row">
-            <button type="button" class="btn btn-light magnetic" id="closingProtocolBtn">Submit Product Brief</button>
-            <button type="button" class="btn btn-outline-light magnetic" id="closingDeskBtn">Register Market Maker</button>
-          </div>
-        </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-primary btn-lg" id="ctaBriefBtn">Submit Brief</button>
+        <button type="button" class="btn btn-secondary btn-lg" id="ctaDeskBtn">Partner as a Desk</button>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>XPLO SYSTEMS // WEB3 LIQUIDITY MATCHING</span>
-      <div class="footer-links">
-        <a href="#match-engine">Directory</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#depth-telemetry">Telemetry</a>
-        <a href="#process">How It Works</a>
-      </div>
-      <span>&copy; 2026 XPLO. ALL RIGHTS RESERVED.</span>
+    <span>&copy; 2026 XPLO. Multi-chain Web3 liquidity matching.</span>
+    <div class="theme-toggle" role="group" aria-label="Color Theme">
+      <button type="button" id="themeDarkBtn" class="is-active">Dark</button>
+      <button type="button" id="themeLightBtn">Light</button>
     </div>
   </footer>
 
-  <!-- Unified Modal for Desk Dossier & Match Request -->
+  <!-- Modal -->
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-dialog" id="modalDialog">
-      <div class="modal-header">
+    <div class="modal-dialog">
+      <div class="modal-top">
         <div>
-          <p class="serial-tag" id="modalEyebrow">MANDATE INTAKE</p>
-          <h3 class="modal-title" id="modalTitle">Request a Match</h3>
+          <span class="cell-kicker" id="modalKicker" style="margin-bottom: 4px;">Confidential Intake</span>
+          <h3 class="modal-title" id="modalTitle">Submit a Liquidity Brief</h3>
         </div>
         <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close modal">&times;</button>
       </div>
-      <div id="modalBody">
-        <!-- Populated dynamically -->
-      </div>
+      <div id="modalBody"></div>
     </div>
   </div>
 

@@ -1,810 +1,617 @@
 /* ==========================================================================
-   XPLO // Multi-Chain Matching Engine, Depth Visualizer & Motion System
+   XPLO // Interactive Term-Sheet Preview, Cost Calculator, Matching Matrix
    ========================================================================== */
 
 (() => {
   "use strict";
 
   /* ------------------------------------------------------------------------
-     1. Curated Multi-Chain Market Makers & Active Web3 Product Mandates
+     1. Interactive Hero Term-Sheet Preview Data
      ------------------------------------------------------------------------ */
 
-  const MARKET_MAKERS = [
-    {
-      id: "MM-01",
-      name: "Kestrel Quantitative",
-      summary: "High-frequency multi-chain desk focused on TGE launches, Tier-1 CEX books, and deep Solana DEX routing.",
-      networks: ["solana", "cex", "evm"],
-      categories: ["spot", "lst"],
-      venues: ["Binance", "Bybit", "Jupiter", "Raydium"],
-      tiers: ["mid", "inst"],
-      structures: ["retainer", "option"],
-      depth2Pct: "$2.4M",
-      uptime: "99.96%",
-      latency: "Global Colocated",
-      avgSpread: "0.06%",
-      minTerm: "6 Months",
-      hq: "Zurich / Singapore"
+  const SPEC_MODELS = {
+    retainer: {
+      title: "Monthly Retainer (MMaaS)",
+      desc: "You keep 100% custody of your tokens on your own exchange accounts via trade-only API keys and pay a predictable monthly desk fee.",
+      pills: ["0% Token Dilution", "Full Custody", "$4k - $15k/mo Typical"],
+      code: `{
+  "model": "retainer_mmaas",
+  "custody": "client_owned_subaccounts",
+  "api_permissions": ["trade_only", "no_withdrawals"],
+  "monthly_fee_usd": "4000 - 15000",
+  "sla": { "spread_max": "0.15%", "uptime_min": "99.5%" }
+}`
     },
-    {
-      id: "MM-02",
-      name: "Aurelia Liquidity Desk",
-      summary: "Institutional perpetuals and spot liquidity provider covering Binance, Hyperliquid, and major L2 venues.",
-      networks: ["cex", "alt", "evm"],
-      categories: ["perps", "spot"],
-      venues: ["Binance", "Bybit", "Hyperliquid", "Uniswap"],
-      tiers: ["inst", "mid"],
-      structures: ["retainer", "feeshare"],
-      depth2Pct: "$4.8M",
-      uptime: "99.98%",
-      latency: "Direct Exchange API",
-      avgSpread: "0.05%",
-      minTerm: "12 Months",
-      hq: "London / Chicago"
+    loan: {
+      title: "Token Loan + Call Option",
+      desc: "No upfront monthly cash fee. You lend a small percentage of token supply for 12 to 24 months, and the desk supplies stablecoin liquidity.",
+      pills: ["0.5% - 2% Supply Loan", "Tiered Strikes", "European Expiry Preferred"],
+      code: `{
+  "model": "token_loan_call_option",
+  "loan_allocation": "1.0% - 2.0% supply",
+  "term_months": 12,
+  "strike_tranches": ["1.5x", "2.0x", "3.0x"],
+  "option_style": "european_expiry"
+}`
     },
-    {
-      id: "MM-03",
-      name: "Boreal Flow",
-      summary: "Peg-defense and concentrated liquidity specialist for stablecoins, RWA treasuries, and liquid staking tokens.",
-      networks: ["evm", "solana"],
-      categories: ["stable", "lst"],
-      venues: ["Uniswap", "Jupiter", "Raydium", "Binance"],
-      tiers: ["mid", "inst", "seed"],
-      structures: ["retainer", "feeshare"],
-      depth2Pct: "$3.1M",
-      uptime: "99.95%",
-      latency: "Multi-Region Mesh",
-      avgSpread: "0.03%",
-      minTerm: "6 Months",
-      hq: "Toronto / Zug"
-    },
-    {
-      id: "MM-04",
-      name: "Vektor Labs",
-      summary: "Growth-stage token launch partner offering transparent option-aligned inventory support for early DEX and CEX markets.",
-      networks: ["solana", "evm", "cex"],
-      categories: ["spot", "perps"],
-      venues: ["Bybit", "Jupiter", "Raydium", "Uniswap"],
-      tiers: ["seed", "mid"],
-      structures: ["option", "retainer"],
-      depth2Pct: "$920K",
-      uptime: "99.91%",
-      latency: "Dedicated Nodes",
-      avgSpread: "0.11%",
-      minTerm: "3 Months",
-      hq: "New York / Amsterdam"
-    },
-    {
-      id: "MM-05",
-      name: "Meridian Trading",
-      summary: "Full-stack CEX and DEX arbitrage desk with deep stablecoin reserves across Ethereum, Base, Solana, and Sui.",
-      networks: ["cex", "evm", "solana", "alt"],
-      categories: ["spot", "stable", "perps"],
-      venues: ["Binance", "Bybit", "Uniswap", "Jupiter", "Hyperliquid"],
-      tiers: ["inst", "mid"],
-      structures: ["retainer", "option", "feeshare"],
-      depth2Pct: "$5.2M",
-      uptime: "99.97%",
-      latency: "Sub-20ms Routing",
-      avgSpread: "0.05%",
-      minTerm: "9 Months",
-      hq: "Singapore / Tokyo"
-    },
-    {
-      id: "MM-06",
-      name: "Solstice Capital Markets",
-      summary: "Boutique quant desk dedicated to on-chain DeFi primitives, staking pegs, and active L2 liquidity management.",
-      networks: ["evm", "solana", "alt"],
-      categories: ["lst", "spot", "stable"],
-      venues: ["Uniswap", "Jupiter", "Raydium", "Hyperliquid"],
-      tiers: ["seed", "mid"],
-      structures: ["feeshare", "option"],
-      depth2Pct: "$1.15M",
-      uptime: "99.93%",
-      latency: "Multi-Chain RPC",
-      avgSpread: "0.09%",
-      minTerm: "6 Months",
-      hq: "Berlin / Dubai"
+    hybrid: {
+      title: "Hybrid Mandate",
+      desc: "Combines a reduced monthly retainer with a smaller token loan and higher strike prices to balance runway preservation and upside.",
+      pills: ["Lower Cash Burn", "Capped Dilution", "CEX-Compliant KPIs"],
+      code: `{
+  "model": "hybrid_retainer_loan",
+  "monthly_fee_usd": "2500 - 5000",
+  "loan_allocation": "0.25% - 0.75% supply",
+  "profit_sharing": false,
+  "reporting": "live_2pct_depth_audit"
+}`
     }
-  ];
-
-  const PROTOCOL_MANDATES = [
-    {
-      id: "PR-104",
-      name: "Kora Perpetuals",
-      summary: "Seeking two institutional desks to seed perpetual orderbooks ahead of mainnet v2 launch across CEX and DEX.",
-      networks: ["alt", "cex"],
-      categories: ["perps"],
-      venues: ["Hyperliquid", "Bybit", "Binance"],
-      tiers: ["inst", "mid"],
-      structures: ["feeshare", "retainer"],
-      depth2Pct: "$3.0M Target",
-      uptime: "99.90% SLA",
-      latency: "24/7 Desk Req",
-      avgSpread: "0.08% Max",
-      minTerm: "12 Months",
-      hq: "Audit: OtterSec"
-    },
-    {
-      id: "PR-108",
-      name: "Helios USD (hUSD)",
-      summary: "Treasury-backed multi-chain stablecoin requiring tight 3bps peg liquidity across Uniswap, Jupiter, and Bybit.",
-      networks: ["evm", "solana", "cex"],
-      categories: ["stable"],
-      venues: ["Uniswap", "Jupiter", "Bybit"],
-      tiers: ["inst", "mid"],
-      structures: ["retainer"],
-      depth2Pct: "$5.0M Target",
-      uptime: "99.95% SLA",
-      latency: "24/7 Desk Req",
-      avgSpread: "0.03% Max",
-      minTerm: "12 Months",
-      hq: "Audit: Neodyme"
-    },
-    {
-      id: "PR-112",
-      name: "Strata Staking",
-      summary: "Liquid staking protocol onboarding a primary market maker for secondary market peg stability on Base and Solana.",
-      networks: ["evm", "solana"],
-      categories: ["lst", "spot"],
-      venues: ["Uniswap", "Jupiter", "Raydium"],
-      tiers: ["mid"],
-      structures: ["retainer", "feeshare"],
-      depth2Pct: "$1.8M Target",
-      uptime: "99.92% SLA",
-      latency: "24/7 Desk Req",
-      avgSpread: "0.06% Max",
-      minTerm: "6 Months",
-      hq: "Audit: Trail of Bits"
-    },
-    {
-      id: "PR-119",
-      name: "Talisman Compute",
-      summary: "DePIN GPU network preparing TGE. Looking for clean token-loan or retainer liquidity across Bybit, Raydium, and Jupiter.",
-      networks: ["solana", "cex"],
-      categories: ["spot"],
-      venues: ["Bybit", "Raydium", "Jupiter"],
-      tiers: ["seed", "mid"],
-      structures: ["option", "retainer"],
-      depth2Pct: "$850K Target",
-      uptime: "99.85% SLA",
-      latency: "TGE Ready",
-      avgSpread: "0.15% Max",
-      minTerm: "6 Months",
-      hq: "Audit: Sec3"
-    }
-  ];
-
-  /* ------------------------------------------------------------------------
-     2. Application State
-     ------------------------------------------------------------------------ */
-
-  const state = {
-    mode: "protocol",
-    network: "all",
-    category: "all",
-    venues: new Set(["Binance", "Jupiter"]),
-    tier: "mid",
-    structure: "all",
-    bookMode: "post"
   };
 
   /* ------------------------------------------------------------------------
-     3. DOM References
+     2. Representative Multi-Chain Profiles (Honest Pre-Launch Archetypes)
      ------------------------------------------------------------------------ */
 
-  const siteHeader = document.getElementById("siteHeader");
-  const scrollProgress = document.getElementById("scrollProgress");
-  const roleToggle = document.getElementById("roleToggle");
-  const modeProtocolBtn = document.getElementById("modeProtocolBtn");
-  const modeMmBtn = document.getElementById("modeMmBtn");
-  const networkSelect = document.getElementById("networkSelect");
-  const categorySelect = document.getElementById("categorySelect");
-  const structureSelect = document.getElementById("structureSelect");
-  const venueChips = document.querySelectorAll("#venueChips .chip");
-  const tierChips = document.querySelectorAll("#tierChips .chip");
-  const resultsList = document.getElementById("resultsList");
-  const resultCountLabel = document.getElementById("resultCountLabel");
-  const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+  const DESK_PROFILES = [
+    {
+      id: "DESK-A",
+      name: "Tier-1 Multi-Venue Desk",
+      sub: "Global spot & derivatives coverage for TGEs and major CEX listings.",
+      networks: ["cex", "solana", "evm"],
+      models: ["retainer", "loan"],
+      venues: ["Binance", "Bybit", "Jupiter", "Uniswap"],
+      modelLabel: "Retainer / Loan",
+      sla: "99.9% uptime"
+    },
+    {
+      id: "DESK-B",
+      name: "Non-Custodial Retainer Specialist",
+      sub: "Trade-only API execution across CEXs with zero token dilution.",
+      networks: ["cex", "evm"],
+      models: ["retainer", "hybrid"],
+      venues: ["Binance", "Bybit", "Uniswap"],
+      modelLabel: "Monthly Retainer",
+      sla: "Full client custody"
+    },
+    {
+      id: "DESK-C",
+      name: "Solana & High-Throughput DEX Desk",
+      sub: "Concentrated AMM rebalancing and low-latency on-chain quoting.",
+      networks: ["solana", "alt"],
+      models: ["retainer", "hybrid", "loan"],
+      venues: ["Jupiter", "Hyperliquid", "Bybit"],
+      modelLabel: "Hybrid / Retainer",
+      sla: "On-chain + CEX arb"
+    },
+    {
+      id: "DESK-D",
+      name: "Growth & Launch Liquidity Partner",
+      sub: "Structured option-aligned liquidity for early mid-cap tokens.",
+      networks: ["solana", "evm", "cex"],
+      models: ["loan", "hybrid"],
+      venues: ["Bybit", "Jupiter", "Uniswap"],
+      modelLabel: "Token Loan + Option",
+      sla: "Tiered strike terms"
+    },
+    {
+      id: "DESK-E",
+      name: "Perpetuals & Orderbook Quoting Desk",
+      sub: "Deep two-sided quoting for derivatives, stablecoins, and L1/L2 books.",
+      networks: ["alt", "cex", "evm"],
+      models: ["retainer", "hybrid"],
+      venues: ["Hyperliquid", "Binance", "Bybit", "Uniswap"],
+      modelLabel: "Retainer / Hybrid",
+      sla: "24/7 tight spreads"
+    }
+  ];
 
-  const modalBackdrop = document.getElementById("modalBackdrop");
-  const modalEyebrow = document.getElementById("modalEyebrow");
-  const modalTitle = document.getElementById("modalTitle");
-  const modalBody = document.getElementById("modalBody");
-  const modalCloseBtn = document.getElementById("modalCloseBtn");
+  const PRODUCT_BRIEFS = [
+    {
+      id: "BRIEF-01",
+      name: "Multi-Chain DeFi Token (TGE)",
+      sub: "Seeking 2 CEX listings plus Solana and Base DEX pool management.",
+      networks: ["solana", "evm", "cex"],
+      models: ["retainer", "hybrid"],
+      venues: ["Bybit", "Jupiter", "Uniswap"],
+      modelLabel: "Retainer Preferred",
+      sla: "Target: $1M +/-2% depth"
+    },
+    {
+      id: "BRIEF-02",
+      name: "Perpetual DEX Protocol",
+      sub: "Onboarding active quoting desks for new perpetual markets.",
+      networks: ["alt", "cex"],
+      models: ["hybrid", "retainer"],
+      venues: ["Hyperliquid", "Binance", "Bybit"],
+      modelLabel: "Hybrid / Rebate",
+      sla: "Target: < 0.08% spread"
+    },
+    {
+      id: "BRIEF-03",
+      name: "RWA / Stablecoin Issuer",
+      sub: "Peg defense and tight-range liquidity across EVM and Solana.",
+      networks: ["evm", "solana"],
+      models: ["retainer"],
+      venues: ["Uniswap", "Jupiter", "Binance"],
+      modelLabel: "Monthly Retainer",
+      sla: "Target: 0.03% peg band"
+    }
+  ];
 
   /* ------------------------------------------------------------------------
-     4. Scroll Progress Hairline, Adaptive Header & Subtle Hero Parallax
+     3. Scroll Progress & Reveal
      ------------------------------------------------------------------------ */
 
-  const themedSections = Array.from(document.querySelectorAll("section[data-theme]"));
-  const heroImage = document.getElementById("heroImage");
-
-  function updateScrollEffects() {
-    const scrollY = window.scrollY;
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    if (scrollProgress && maxScroll > 0) {
-      scrollProgress.style.transform = `scaleX(${Math.min(scrollY / maxScroll, 1)})`;
-    }
-
-    const headerOffset = 68;
-    let activeTheme = "dark";
-    for (const sec of themedSections) {
-      const rect = sec.getBoundingClientRect();
-      if (rect.top <= headerOffset && rect.bottom > headerOffset) {
-        activeTheme = sec.dataset.theme;
-        break;
+  const scrollLine = document.getElementById("scrollLine");
+  window.addEventListener(
+    "scroll",
+    () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (scrollLine && max > 0) {
+        scrollLine.style.transform = `scaleX(${Math.min(window.scrollY / max, 1)})`;
       }
-    }
-    siteHeader.classList.toggle("is-light", activeTheme === "light");
-
-    if (heroImage && scrollY < 960) {
-      const shift = Math.min(scrollY * 0.05, 42);
-      const scale = 1.01 + Math.min(scrollY * 0.00009, 0.055);
-      heroImage.style.transform = `translate3d(0, ${shift}px, 0) scale(${scale})`;
-    }
-  }
-
-  window.addEventListener("scroll", updateScrollEffects, { passive: true });
-  updateScrollEffects();
-
-  /* ------------------------------------------------------------------------
-     5. Tactile Magnetic Buttons & Anodized Card Specular Sheen
-     ------------------------------------------------------------------------ */
-
-  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  if (!prefersReduced) {
-    document.querySelectorAll(".magnetic").forEach((btn) => {
-      btn.addEventListener("mousemove", (e) => {
-        const rect = btn.getBoundingClientRect();
-        const x = (e.clientX - rect.left - rect.width / 2) * 0.14;
-        const y = (e.clientY - rect.top - rect.height / 2) * 0.18;
-        btn.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
-      });
-      btn.addEventListener("mouseleave", () => {
-        btn.style.transform = "translate3d(0, 0, 0)";
-      });
-    });
-
-    document.querySelectorAll(".sheen-card").forEach((card) => {
-      card.addEventListener("mousemove", (e) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     6. Scroll Reveal Observer & Metric Count-Up Motion
-     ------------------------------------------------------------------------ */
+    },
+    { passive: true }
+  );
 
   const revealObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add("is-visible");
-          const counterEl = entry.target.querySelector("[data-count-target]");
-          if (counterEl && !counterEl.dataset.counted) {
-            counterEl.dataset.counted = "true";
-            animateCount(counterEl);
-          }
           revealObserver.unobserve(entry.target);
         }
       });
     },
-    { threshold: 0.14, rootMargin: "0px 0px -24px 0px" }
+    { threshold: 0.12 }
   );
-
   document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
-  function animateCount(el) {
-    const target = parseFloat(el.dataset.countTarget);
-    const prefix = el.dataset.prefix || "";
-    const suffix = el.dataset.suffix || "";
-    const decimals = String(target).includes(".") ? String(target).split(".")[1].length : 0;
-    const duration = 950;
-    const start = performance.now();
-
-    function frame(now) {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 4);
-      const val = (target * eased).toFixed(decimals);
-      el.textContent = `${prefix}${val}${suffix}`;
-      if (progress < 1) {
-        requestAnimationFrame(frame);
-      }
-    }
-    requestAnimationFrame(frame);
-  }
-
   /* ------------------------------------------------------------------------
-     7. Matching Engine Scoring & Rendering
+     4. Hero Spec Window Tabs
      ------------------------------------------------------------------------ */
 
-  function computeMatchScore(item) {
-    let score = 66;
+  const specCodePane = document.getElementById("specCodePane");
+  const specSummaryTitle = document.getElementById("specSummaryTitle");
+  const specSummaryDesc = document.getElementById("specSummaryDesc");
+  const specPills = document.getElementById("specPills");
 
-    if (state.network === "all" || item.networks.includes(state.network)) {
-      score += 10;
-    } else {
-      score -= 12;
-    }
-
-    if (state.category === "all" || item.categories.includes(state.category)) {
-      score += 10;
-    } else {
-      score -= 12;
-    }
-
-    if (state.venues.size > 0) {
-      let overlap = 0;
-      state.venues.forEach((v) => {
-        if (item.venues.includes(v)) overlap += 1;
-      });
-      score += Math.round((overlap / state.venues.size) * 10);
-    } else {
-      score += 8;
-    }
-
-    if (state.tier === "all" || item.tiers.includes(state.tier)) {
-      score += 3;
-    } else {
-      score -= 7;
-    }
-
-    if (state.structure === "all" || item.structures.includes(state.structure)) {
-      score += 2;
-    } else {
-      score -= 5;
-    }
-
-    return Math.max(52, Math.min(99, score));
+  function renderSpecTab(key) {
+    const data = SPEC_MODELS[key];
+    if (!data) return;
+    specCodePane.textContent = data.code;
+    specSummaryTitle.textContent = data.title;
+    specSummaryDesc.textContent = data.desc;
+    specPills.innerHTML = data.pills.map((p) => `<span class="mini-tag">${p}</span>`).join("");
   }
 
-  function renderMatches() {
-    const source = state.mode === "protocol" ? MARKET_MAKERS : PROTOCOL_MANDATES;
-
-    const scored = source
-      .map((item) => ({ ...item, score: computeMatchScore(item) }))
-      .sort((a, b) => b.score - a.score);
-
-    const entityLabel = state.mode === "protocol" ? "VETTED MARKET MAKERS" : "ACTIVE WEB3 PRODUCT BRIEFS";
-    resultCountLabel.textContent = `SHOWING ${scored.length} ${entityLabel}`;
-
-    resultsList.innerHTML = scored
-      .map((item, idx) => {
-        const venueText = item.venues.slice(0, 4).join(" / ");
-        const ctaText = state.mode === "protocol" ? "Inspect Dossier" : "View Brief";
-        const badgeText = state.mode === "protocol" ? "VETTED DESK" : "VERIFIED TEAM";
-
-        return `
-          <article class="match-card" style="animation-delay: ${idx * 50}ms">
-            <div>
-              <div class="card-meta-row">
-                <span class="serial-tag">${item.id} // ${item.hq}</span>
-                <span class="verified-mark">${badgeText}</span>
-              </div>
-              <h3 class="card-title">${item.name}</h3>
-              <p class="card-desc">${item.summary}</p>
-              <div class="card-specs">
-                <div class="spec-item">
-                  <span class="spec-key">Depth (+/-2%)</span>
-                  <span class="spec-val">${item.depth2Pct}</span>
-                </div>
-                <div class="spec-item">
-                  <span class="spec-key">Uptime</span>
-                  <span class="spec-val">${item.uptime}</span>
-                </div>
-                <div class="spec-item">
-                  <span class="spec-key">Spread</span>
-                  <span class="spec-val">${item.avgSpread}</span>
-                </div>
-                <div class="spec-item">
-                  <span class="spec-key">Venues</span>
-                  <span class="spec-val">${venueText}</span>
-                </div>
-              </div>
-            </div>
-            <div class="card-right">
-              <div class="match-score-box">
-                <div class="score-number">${item.score}%</div>
-                <div class="score-caption">FIT INDEX</div>
-              </div>
-              <button
-                type="button"
-                class="btn btn-dark btn-sm inspect-btn"
-                data-item-id="${item.id}"
-              >
-                ${ctaText}
-              </button>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
-
-    resultsList.querySelectorAll(".inspect-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.dataset.itemId;
-        const found = source.find((x) => x.id === id);
-        if (found) openDossierModal(found);
+  document.querySelectorAll(".spec-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".spec-tab").forEach((t) => {
+        t.classList.remove("is-active");
+        t.setAttribute("aria-selected", "false");
       });
-    });
-  }
-
-  modeProtocolBtn.addEventListener("click", () => {
-    state.mode = "protocol";
-    roleToggle.dataset.mode = "protocol";
-    modeProtocolBtn.classList.add("is-active");
-    modeProtocolBtn.setAttribute("aria-selected", "true");
-    modeMmBtn.classList.remove("is-active");
-    modeMmBtn.setAttribute("aria-selected", "false");
-    renderMatches();
-  });
-
-  modeMmBtn.addEventListener("click", () => {
-    state.mode = "mm";
-    roleToggle.dataset.mode = "mm";
-    modeMmBtn.classList.add("is-active");
-    modeMmBtn.setAttribute("aria-selected", "true");
-    modeProtocolBtn.classList.remove("is-active");
-    modeProtocolBtn.setAttribute("aria-selected", "false");
-    renderMatches();
-  });
-
-  networkSelect.addEventListener("change", (e) => {
-    state.network = e.target.value;
-    renderMatches();
-  });
-
-  categorySelect.addEventListener("change", (e) => {
-    state.category = e.target.value;
-    renderMatches();
-  });
-
-  structureSelect.addEventListener("change", (e) => {
-    state.structure = e.target.value;
-    renderMatches();
-  });
-
-  venueChips.forEach((chip) => {
-    chip.addEventListener("click", () => {
-      const venue = chip.dataset.venue;
-      if (state.venues.has(venue)) {
-        state.venues.delete(venue);
-        chip.classList.remove("is-selected");
-      } else {
-        state.venues.add(venue);
-        chip.classList.add("is-selected");
-      }
-      renderMatches();
+      tab.classList.add("is-active");
+      tab.setAttribute("aria-selected", "true");
+      renderSpecTab(tab.dataset.spec);
     });
   });
 
-  tierChips.forEach((chip) => {
-    chip.addEventListener("click", () => {
-      tierChips.forEach((c) => c.classList.remove("is-selected"));
-      chip.classList.add("is-selected");
-      state.tier = chip.dataset.tier;
-      renderMatches();
-    });
-  });
-
-  resetFiltersBtn.addEventListener("click", () => {
-    state.network = "all";
-    state.category = "all";
-    state.structure = "all";
-    state.tier = "all";
-    state.venues = new Set(["Binance", "Jupiter"]);
-
-    networkSelect.value = "all";
-    categorySelect.value = "all";
-    structureSelect.value = "all";
-    tierChips.forEach((c) => c.classList.toggle("is-selected", c.dataset.tier === "all"));
-    venueChips.forEach((c) => c.classList.toggle("is-selected", state.venues.has(c.dataset.venue)));
-    renderMatches();
-  });
-
-  renderMatches();
+  renderSpecTab("retainer");
 
   /* ------------------------------------------------------------------------
-     8. Monochrome Orderbook Depth Curve Visualizer (Canvas Animation)
+     5. Retainer vs. Token Loan Cost Calculator
+     ------------------------------------------------------------------------ */
+
+  const fdvSlider = document.getElementById("fdvSlider");
+  const multSlider = document.getElementById("multSlider");
+  const fdvReadout = document.getElementById("fdvReadout");
+  const multReadout = document.getElementById("multReadout");
+  const retainerCostEl = document.getElementById("retainerCost");
+  const loanCostEl = document.getElementById("loanCost");
+  const loanSubEl = document.getElementById("loanSub");
+  const calcTakeaway = document.getElementById("calcTakeaway");
+
+  function fmtUSD(num) {
+    return "$" + Math.round(num).toLocaleString("en-US");
+  }
+
+  function updateCalculator() {
+    const fdvM = parseFloat(fdvSlider.value);
+    const mult = parseFloat(multSlider.value);
+
+    fdvReadout.textContent = `$${fdvM}M`;
+    multReadout.textContent = `${mult.toFixed(2).replace(/\.00$/, ".0")}x`;
+
+    const retainer12Mo = 96000; // $8k/mo representative mid-tier retainer
+    const loanValueAtLaunch = fdvM * 1_000_000 * 0.015; // 1.5% supply loaned
+    const strikeMult = 1.5;
+
+    // If outcome > strikeMult, desk exercises option and captures (mult - strikeMult) * loanValueAtLaunch
+    const optionUpsideCost = mult > strikeMult ? loanValueAtLaunch * (mult - strikeMult) : 0;
+
+    retainerCostEl.textContent = fmtUSD(retainer12Mo);
+    loanCostEl.textContent = fmtUSD(optionUpsideCost);
+
+    if (optionUpsideCost === 0) {
+      loanSubEl.textContent = "Tokens returned at expiry";
+      calcTakeaway.textContent =
+        "Below the 1.5x strike price, the desk returns the loaned tokens and you pay $0 in option upside (though hedging can still add sell pressure).";
+    } else if (optionUpsideCost > retainer12Mo) {
+      const diff = optionUpsideCost - retainer12Mo;
+      loanSubEl.textContent = "Surrendered token upside";
+      calcTakeaway.textContent = `At ${mult}x, the 1.5% call option costs ${fmtUSD(diff)} more in surrendered upside than paying a $96,000 annual retainer.`;
+    } else {
+      loanSubEl.textContent = "Surrendered token upside";
+      calcTakeaway.textContent = `At ${mult}x, option upside (${fmtUSD(optionUpsideCost)}) stays below the $96,000 annual retainer cost.`;
+    }
+  }
+
+  fdvSlider.addEventListener("input", updateCalculator);
+  multSlider.addEventListener("input", updateCalculator);
+  updateCalculator();
+
+  /* ------------------------------------------------------------------------
+     6. Monochrome Orderbook Depth Visualizer
      ------------------------------------------------------------------------ */
 
   const depthCanvas = document.getElementById("depthCanvas");
   const bookPreBtn = document.getElementById("bookPreBtn");
   const bookPostBtn = document.getElementById("bookPostBtn");
-  const depthTickStatus = document.getElementById("depthTickStatus");
   const statSpread = document.getElementById("statSpread");
   const statDepth = document.getElementById("statDepth");
   const statSlippage = document.getElementById("statSlippage");
-  const statCadence = document.getElementById("statCadence");
 
   let blend = 1;
   let targetBlend = 1;
   let phase = 0;
 
   function setBookMode(mode) {
-    state.bookMode = mode;
     targetBlend = mode === "post" ? 1 : 0;
     bookPostBtn.classList.toggle("is-active", mode === "post");
     bookPreBtn.classList.toggle("is-active", mode === "pre");
-
     if (mode === "post") {
-      depthTickStatus.textContent = "STATE: POST-MATCH SLA";
-      statSpread.textContent = "0.07%";
-      statDepth.textContent = "$1,420,000";
-      statSlippage.textContent = "0.14%";
-      statCadence.textContent = "99.95%";
+      statSpread.textContent = "0.08%";
+      statDepth.textContent = "$1.2M";
+      statSlippage.textContent = "0.15%";
     } else {
-      depthTickStatus.textContent = "STATE: PRE-MATCH (UNMANAGED)";
-      statSpread.textContent = "1.84%";
-      statDepth.textContent = "$118,000";
-      statSlippage.textContent = "4.60%";
-      statCadence.textContent = "No SLA";
+      statSpread.textContent = "1.90%";
+      statDepth.textContent = "$95K";
+      statSlippage.textContent = "4.80%";
     }
   }
 
   bookPreBtn.addEventListener("click", () => setBookMode("pre"));
   bookPostBtn.addEventListener("click", () => setBookMode("post"));
 
-  function drawDepthCanvas() {
+  function drawDepth() {
     if (!depthCanvas) return;
     const ctx = depthCanvas.getContext("2d");
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = depthCanvas.getBoundingClientRect();
-
     if (depthCanvas.width !== Math.floor(rect.width * dpr) || depthCanvas.height !== Math.floor(rect.height * dpr)) {
       depthCanvas.width = Math.floor(rect.width * dpr);
       depthCanvas.height = Math.floor(rect.height * dpr);
     }
+
+    const styles = getComputedStyle(document.documentElement);
+    const bidFill = styles.getPropertyValue("--canvas-bid-fill").trim();
+    const askFill = styles.getPropertyValue("--canvas-ask-fill").trim();
+    const bidStroke = styles.getPropertyValue("--canvas-bid-stroke").trim();
+    const askStroke = styles.getPropertyValue("--canvas-ask-stroke").trim();
+    const gridColor = styles.getPropertyValue("--canvas-grid").trim();
 
     ctx.save();
     ctx.scale(dpr, dpr);
 
     const w = rect.width;
     const h = rect.height;
-    const padBottom = 38;
-    const padTop = 28;
-    const chartH = h - padBottom - padTop;
+    const padTop = 20;
+    const padBottom = 30;
+    const chartH = h - padTop - padBottom;
     const midX = w / 2;
 
-    blend += (targetBlend - blend) * 0.08;
-    phase += 0.022;
+    blend += (targetBlend - blend) * 0.09;
+    phase += 0.02;
 
     ctx.clearRect(0, 0, w, h);
 
-    // Subtle horizontal measurement ticks
-    ctx.strokeStyle = "rgba(17, 17, 19, 0.07)";
+    ctx.strokeStyle = gridColor;
     ctx.lineWidth = 1;
-    for (let i = 0; i <= 4; i++) {
-      const y = padTop + (chartH / 4) * i;
+    for (let i = 0; i <= 3; i++) {
+      const y = padTop + (chartH / 3) * i;
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(w, y);
       ctx.stroke();
     }
 
-    const halfSpread = (1 - blend) * (w * 0.095) + blend * (w * 0.012);
-    const steps = 46;
+    const halfSpread = (1 - blend) * (w * 0.1) + blend * (w * 0.012);
+    const steps = 36;
 
-    // Bid Curve
+    // Bids
     ctx.beginPath();
     ctx.moveTo(midX - halfSpread, h - padBottom);
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      const x = midX - halfSpread - t * (midX - halfSpread - 16);
-      const preCurve = Math.pow(t, 1.8) * 0.32 + Math.sin(t * 9 + phase) * 0.02;
-      const postCurve = Math.pow(t, 0.72) * 0.86 + Math.sin(t * 6 + phase) * 0.012;
-      const normY = preCurve * (1 - blend) + postCurve * blend;
-      const y = h - padBottom - Math.max(0, normY) * chartH;
+      const x = midX - halfSpread - t * (midX - halfSpread - 12);
+      const pre = Math.pow(t, 1.9) * 0.28 + Math.sin(t * 8 + phase) * 0.016;
+      const post = Math.pow(t, 0.72) * 0.85 + Math.sin(t * 6 + phase) * 0.01;
+      const y = h - padBottom - Math.max(0, pre * (1 - blend) + post * blend) * chartH;
       ctx.lineTo(x, y);
     }
-    ctx.lineTo(16, h - padBottom);
+    ctx.lineTo(12, h - padBottom);
     ctx.closePath();
-
-    ctx.fillStyle = "rgba(17, 17, 19, 0.1)";
+    ctx.fillStyle = bidFill;
     ctx.fill();
-    ctx.strokeStyle = "#111113";
-    ctx.lineWidth = 1.75;
+    ctx.strokeStyle = bidStroke;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Ask Curve
+    // Asks
     ctx.beginPath();
     ctx.moveTo(midX + halfSpread, h - padBottom);
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      const x = midX + halfSpread + t * (midX - halfSpread - 16);
-      const preCurve = Math.pow(t, 1.95) * 0.28 + Math.cos(t * 8 + phase) * 0.018;
-      const postCurve = Math.pow(t, 0.75) * 0.84 + Math.cos(t * 6 + phase) * 0.012;
-      const normY = preCurve * (1 - blend) + postCurve * blend;
-      const y = h - padBottom - Math.max(0, normY) * chartH;
+      const x = midX + halfSpread + t * (midX - halfSpread - 12);
+      const pre = Math.pow(t, 2.0) * 0.26 + Math.cos(t * 8 + phase) * 0.015;
+      const post = Math.pow(t, 0.75) * 0.82 + Math.cos(t * 6 + phase) * 0.01;
+      const y = h - padBottom - Math.max(0, pre * (1 - blend) + post * blend) * chartH;
       ctx.lineTo(x, y);
     }
-    ctx.lineTo(w - 16, h - padBottom);
+    ctx.lineTo(w - 12, h - padBottom);
     ctx.closePath();
-
-    ctx.fillStyle = "rgba(17, 17, 19, 0.05)";
+    ctx.fillStyle = askFill;
     ctx.fill();
-    ctx.strokeStyle = "#55555c";
-    ctx.lineWidth = 1.75;
+    ctx.strokeStyle = askStroke;
+    ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Crisp Mid-Price Hairline
+    // Midline
     ctx.save();
-    ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = "#169c77";
-    ctx.lineWidth = 1.25;
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = askStroke;
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(midX, padTop - 8);
+    ctx.moveTo(midX, padTop);
     ctx.lineTo(midX, h - padBottom);
     ctx.stroke();
     ctx.restore();
 
-    // Subtle animated quote marker dots at bid & ask edges
-    ctx.fillStyle = "#111113";
-    ctx.beginPath();
-    ctx.arc(midX - halfSpread, h - padBottom - 2, 3, 0, Math.PI * 2);
-    ctx.arc(midX + halfSpread, h - padBottom - 2, 3, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Dynamic Mid Price micro-tick
-    const simMid = (1.482 + Math.sin(phase * 0.6) * 0.004).toFixed(3);
-    ctx.fillStyle = "#6e6e73";
-    ctx.font = '11px "IBM Plex Mono", monospace';
+    ctx.fillStyle = askStroke;
+    ctx.font = '10px "Geist Mono", monospace';
     ctx.textAlign = "left";
-    ctx.fillText("BIDS (-2.0%)", 18, h - 14);
+    ctx.fillText("BIDS (-2%)", 12, h - 10);
     ctx.textAlign = "center";
-    ctx.fillStyle = "#111113";
-    ctx.fillText(`MID $${simMid}`, midX, h - 14);
+    ctx.fillStyle = bidStroke;
+    ctx.fillText("MID", midX, h - 10);
     ctx.textAlign = "right";
-    ctx.fillStyle = "#6e6e73";
-    ctx.fillText("ASKS (+2.0%)", w - 18, h - 14);
+    ctx.fillStyle = askStroke;
+    ctx.fillText("ASKS (+2%)", w - 12, h - 10);
 
     ctx.restore();
-    requestAnimationFrame(drawDepthCanvas);
+    requestAnimationFrame(drawDepth);
   }
 
-  requestAnimationFrame(drawDepthCanvas);
+  requestAnimationFrame(drawDepth);
 
   /* ------------------------------------------------------------------------
-     9. Plain-English Primer Accordion
+     7. Matching Matrix Filtering & Rendering
      ------------------------------------------------------------------------ */
 
-  document.querySelectorAll("#primerAccordion .accordion-item").forEach((item) => {
-    const trigger = item.querySelector(".accordion-trigger");
-    trigger.addEventListener("click", () => {
-      const isOpen = item.classList.contains("is-open");
-      document.querySelectorAll("#primerAccordion .accordion-item").forEach((other) => {
-        other.classList.remove("is-open");
-        other.querySelector(".accordion-trigger").setAttribute("aria-expanded", "false");
+  const matrixState = {
+    mode: "products",
+    chain: "all",
+    model: "all",
+    venues: new Set(["Binance", "Jupiter"])
+  };
+
+  const modeProductsBtn = document.getElementById("modeProductsBtn");
+  const modeDesksBtn = document.getElementById("modeDesksBtn");
+  const chainFilter = document.getElementById("chainFilter");
+  const modelFilter = document.getElementById("modelFilter");
+  const venueChips = document.querySelectorAll("#venueFilterRow .chip");
+  const matrixRows = document.getElementById("matrixRows");
+  const matrixCount = document.getElementById("matrixCount");
+  const colEntityHead = document.getElementById("colEntityHead");
+
+  function computeFit(item) {
+    let score = 70;
+    if (matrixState.chain === "all" || item.networks.includes(matrixState.chain)) score += 12;
+    else score -= 14;
+    if (matrixState.model === "all" || item.models.includes(matrixState.model)) score += 8;
+    else score -= 10;
+    if (matrixState.venues.size > 0) {
+      let overlap = 0;
+      matrixState.venues.forEach((v) => {
+        if (item.venues.includes(v)) overlap += 1;
       });
-      if (!isOpen) {
+      score += Math.round((overlap / matrixState.venues.size) * 9);
+    }
+    return Math.max(52, Math.min(99, score));
+  }
+
+  function renderMatrix() {
+    const list = matrixState.mode === "products" ? DESK_PROFILES : PRODUCT_BRIEFS;
+    colEntityHead.textContent = matrixState.mode === "products" ? "Desk Profile" : "Incoming Product Brief";
+
+    const scored = list.map((item) => ({ ...item, fit: computeFit(item) })).sort((a, b) => b.fit - a.fit);
+
+    matrixCount.textContent = `Showing ${scored.length} representative ${matrixState.mode === "products" ? "desk profiles" : "product briefs"}`;
+
+    matrixRows.innerHTML = scored
+      .map(
+        (item) => `
+        <div class="matrix-row">
+          <div>
+            <div class="entity-name">${item.name}</div>
+            <div class="entity-sub">${item.sub}</div>
+          </div>
+          <div>
+            <div class="cell-mono">${item.venues.join(", ")}</div>
+            <div class="cell-mono-muted">${item.networks.map((n) => n.toUpperCase()).join(" / ")}</div>
+          </div>
+          <div>
+            <div class="cell-mono">${item.modelLabel}</div>
+            <div class="cell-mono-muted">${item.sla}</div>
+          </div>
+          <div class="fit-badge">${item.fit}%</div>
+          <div>
+            <button type="button" class="btn btn-secondary row-action-btn" data-target="${item.name}">
+              ${matrixState.mode === "products" ? "Request Intro" : "Express Interest"}
+            </button>
+          </div>
+        </div>
+      `
+      )
+      .join("");
+
+    matrixRows.querySelectorAll(".row-action-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openIntakeModal(matrixState.mode === "products" ? "product" : "desk", btn.dataset.target);
+      });
+    });
+  }
+
+  modeProductsBtn.addEventListener("click", () => {
+    matrixState.mode = "products";
+    modeProductsBtn.classList.add("is-active");
+    modeDesksBtn.classList.remove("is-active");
+    renderMatrix();
+  });
+
+  modeDesksBtn.addEventListener("click", () => {
+    matrixState.mode = "desks";
+    modeDesksBtn.classList.add("is-active");
+    modeProductsBtn.classList.remove("is-active");
+    renderMatrix();
+  });
+
+  chainFilter.addEventListener("change", (e) => {
+    matrixState.chain = e.target.value;
+    renderMatrix();
+  });
+
+  modelFilter.addEventListener("change", (e) => {
+    matrixState.model = e.target.value;
+    renderMatrix();
+  });
+
+  venueChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const v = chip.dataset.venue;
+      if (matrixState.venues.has(v)) {
+        matrixState.venues.delete(v);
+        chip.classList.remove("is-selected");
+      } else {
+        matrixState.venues.add(v);
+        chip.classList.add("is-selected");
+      }
+      renderMatrix();
+    });
+  });
+
+  renderMatrix();
+
+  /* ------------------------------------------------------------------------
+     8. FAQ Accordion & Theme Switcher
+     ------------------------------------------------------------------------ */
+
+  document.querySelectorAll(".faq-item").forEach((item) => {
+    const btn = item.querySelector(".faq-trigger");
+    btn.addEventListener("click", () => {
+      const open = item.classList.contains("is-open");
+      document.querySelectorAll(".faq-item").forEach((other) => {
+        other.classList.remove("is-open");
+        other.querySelector(".faq-trigger").setAttribute("aria-expanded", "false");
+      });
+      if (!open) {
         item.classList.add("is-open");
-        trigger.setAttribute("aria-expanded", "true");
+        btn.setAttribute("aria-expanded", "true");
       }
     });
   });
 
+  const themeDarkBtn = document.getElementById("themeDarkBtn");
+  const themeLightBtn = document.getElementById("themeLightBtn");
+
+  function setTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    themeDarkBtn.classList.toggle("is-active", theme === "dark");
+    themeLightBtn.classList.toggle("is-active", theme === "light");
+  }
+
+  themeDarkBtn.addEventListener("click", () => setTheme("dark"));
+  themeLightBtn.addEventListener("click", () => setTheme("light"));
+
   /* ------------------------------------------------------------------------
-     10. Modal System (Dossier View & Confidential Mandate Submission)
+     9. Confidential Intake Modal
      ------------------------------------------------------------------------ */
 
-  function openModal() {
-    modalBackdrop.classList.add("is-open");
-    document.body.style.overflow = "hidden";
-  }
+  const modalBackdrop = document.getElementById("modalBackdrop");
+  const modalKicker = document.getElementById("modalKicker");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalBody = document.getElementById("modalBody");
+  const modalCloseBtn = document.getElementById("modalCloseBtn");
 
   function closeModal() {
     modalBackdrop.classList.remove("is-open");
     document.body.style.overflow = "";
   }
 
-  function openDossierModal(item) {
-    const isDesk = state.mode === "protocol";
-    modalEyebrow.textContent = `${item.id} // ${isDesk ? "DESK DOSSIER" : "PRODUCT BRIEF"}`;
-    modalTitle.textContent = item.name;
-
-    modalBody.innerHTML = `
-      <p style="font-size: 0.94rem; color: var(--ink-dark-muted); line-height: 1.6;">
-        ${item.summary}
-      </p>
-      <div class="dossier-grid">
-        <div class="dossier-cell">
-          <span class="spec-key">Depth (+/-2%)</span>
-          <div class="spec-val" style="margin-top: 4px;">${item.depth2Pct}</div>
-        </div>
-        <div class="dossier-cell">
-          <span class="spec-key">Uptime SLA</span>
-          <div class="spec-val" style="margin-top: 4px;">${item.uptime}</div>
-        </div>
-        <div class="dossier-cell">
-          <span class="spec-key">Coverage</span>
-          <div class="spec-val" style="margin-top: 4px;">${item.latency}</div>
-        </div>
-        <div class="dossier-cell">
-          <span class="spec-key">Minimum Term</span>
-          <div class="spec-val" style="margin-top: 4px;">${item.minTerm}</div>
-        </div>
-      </div>
-      <div style="margin-bottom: 22px;">
-        <span class="spec-key" style="display:block; margin-bottom:8px;">Supported Venues</span>
-        <div class="chip-group">
-          ${item.venues.map((v) => `<span class="chip is-selected" style="cursor:default;">${v}</span>`).join("")}
-        </div>
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:10px;">
-        <button type="button" class="btn btn-outline-dark btn-sm" id="dossierCancelBtn">Close</button>
-        <button type="button" class="btn btn-dark btn-sm" id="dossierConnectBtn">
-          Initiate Direct Intro
-        </button>
-      </div>
-    `;
-
-    openModal();
-
-    document.getElementById("dossierCancelBtn").addEventListener("click", closeModal);
-    document.getElementById("dossierConnectBtn").addEventListener("click", () => {
-      openRequestFormModal(isDesk ? "protocol" : "desk", item.name);
-    });
-  }
-
-  function openRequestFormModal(defaultRole = "protocol", targetEntity = "") {
-    const isDeskRole = defaultRole === "desk";
-    modalEyebrow.textContent = isDeskRole ? "PARTNER DESK INTAKE" : "CONFIDENTIAL PRODUCT BRIEF";
-    modalTitle.textContent = targetEntity
-      ? `Connect with ${targetEntity}`
-      : isDeskRole
+  function openIntakeModal(role = "product", target = "") {
+    const isDesk = role === "desk";
+    modalKicker.textContent = isDesk ? "Market Maker Onboarding" : "Confidential Brief";
+    modalTitle.textContent = target
+      ? `Inquire: ${target}`
+      : isDesk
         ? "Partner as a Market Maker"
-        : "Request a Liquidity Match";
+        : "Submit a Liquidity Brief";
 
     modalBody.innerHTML = `
-      <form class="form-grid" id="mandateForm">
+      <form class="form-stack" id="intakeForm">
         <div>
-          <label class="field-label" for="orgNameInput">${isDeskRole ? "Market Making Firm Name" : "Web3 Product or Token Name"}</label>
-          <input id="orgNameInput" class="field-input" type="text" required placeholder="${isDeskRole ? "e.g. Northstar Quantitative" : "e.g. Solis Protocol (SLS)"}" />
+          <label class="field-label" for="orgInput">${isDesk ? "Trading Firm Name" : "Project or Token Name"}</label>
+          <input id="orgInput" class="field-input" type="text" required placeholder="${isDesk ? "Firm name" : "Project name"}" />
         </div>
         <div>
-          <label class="field-label" for="contactInput">Work Email or Telegram Handle</label>
-          <input id="contactInput" class="field-input" type="text" required placeholder="founder@project.xyz or @handle" />
+          <label class="field-label" for="contactInput">Telegram Handle or Work Email</label>
+          <input id="contactInput" class="field-input" type="text" required placeholder="@handle or name@domain.com" />
         </div>
         <div>
-          <label class="field-label" for="venueInput">Primary Chains &amp; Exchanges</label>
-          <input id="venueInput" class="field-input" type="text" value="Solana, Base, Binance, Bybit" required />
+          <label class="field-label" for="venuesInput">Target Chains &amp; Exchanges</label>
+          <input id="venuesInput" class="field-input" type="text" required placeholder="e.g. Solana, Base, Bybit, Binance" />
         </div>
         <div>
-          <label class="field-label" for="notesInput">Liquidity Target &amp; Notes</label>
-          <textarea id="notesInput" class="field-input" rows="3" placeholder="Target +/-2% depth, launch timeline, and preferred deal structure.">${targetEntity ? `Requesting introduction to ${targetEntity}.` : ""}</textarea>
+          <label class="field-label" for="notesInput">Preferred Deal Model &amp; Notes</label>
+          <textarea id="notesInput" class="field-input" rows="3" placeholder="Retainer vs. token loan, launch timing, target depth.">${target ? `Interested in ${target}.` : ""}</textarea>
         </div>
-        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top: 6px;">
-          <button type="button" class="btn btn-outline-dark btn-sm" id="formCancelBtn">Cancel</button>
-          <button type="submit" class="btn btn-dark btn-sm">Transmit Brief</button>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Send Brief</button>
         </div>
       </form>
     `;
 
-    openModal();
+    modalBackdrop.classList.add("is-open");
+    document.body.style.overflow = "hidden";
 
-    document.getElementById("formCancelBtn").addEventListener("click", closeModal);
-    document.getElementById("mandateForm").addEventListener("submit", (e) => {
+    document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+    document.getElementById("intakeForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      const org = document.getElementById("orgNameInput").value.trim();
-      const refNum = Math.floor(1000 + Math.random() * 9000);
-      modalEyebrow.textContent = "TRANSMISSION CONFIRMED";
-      modalTitle.textContent = "Mandate Logged";
+      const org = document.getElementById("orgInput").value.trim();
+      const ref = Math.floor(1000 + Math.random() * 9000);
+      modalKicker.textContent = "Received";
+      modalTitle.textContent = `Reference XP-${ref}`;
       modalBody.innerHTML = `
-        <div class="confirmation-box">
-          <p class="serial-tag">REFERENCE IDENTIFIER</p>
-          <p class="confirmation-code">XP-2026-${refNum}</p>
-          <p style="font-size: 0.9rem; color: var(--ink-dark-muted); line-height: 1.6; margin-bottom: 20px;">
-            Your confidential brief for <strong>${org}</strong> has been queued for verification. Expect shortlisted proposals within 24 hours.
-          </p>
-          <button type="button" class="btn btn-dark btn-sm" id="confirmDoneBtn">Return to XPLO</button>
+        <p style="font-size: 0.9rem; color: var(--fg-muted); line-height: 1.6; margin-bottom: 20px;">
+          Your confidential intake for <strong>${org}</strong> has been logged. We will reach out via your provided Telegram or email to confirm scope before any introduction is made.
+        </p>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-primary" id="doneModalBtn">Done</button>
         </div>
       `;
-      document.getElementById("confirmDoneBtn").addEventListener("click", closeModal);
+      document.getElementById("doneModalBtn").addEventListener("click", closeModal);
     });
   }
 
@@ -813,13 +620,12 @@
     if (e.target === modalBackdrop) closeModal();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modalBackdrop.classList.contains("is-open")) {
-      closeModal();
-    }
+    if (e.key === "Escape" && modalBackdrop.classList.contains("is-open")) closeModal();
   });
 
-  document.getElementById("openRequestModalNav").addEventListener("click", () => openRequestFormModal("protocol"));
-  document.getElementById("heroDeskApplyBtn").addEventListener("click", () => openRequestFormModal("desk"));
-  document.getElementById("closingProtocolBtn").addEventListener("click", () => openRequestFormModal("protocol"));
-  document.getElementById("closingDeskBtn").addEventListener("click", () => openRequestFormModal("desk"));
+  document.getElementById("navBriefBtn").addEventListener("click", () => openIntakeModal("product"));
+  document.getElementById("navDeskBtn").addEventListener("click", () => openIntakeModal("desk"));
+  document.getElementById("heroBriefBtn").addEventListener("click", () => openIntakeModal("product"));
+  document.getElementById("ctaBriefBtn").addEventListener("click", () => openIntakeModal("product"));
+  document.getElementById("ctaDeskBtn").addEventListener("click", () => openIntakeModal("desk"));
 })();
