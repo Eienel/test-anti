@@ -65,31 +65,69 @@
         </div>
       </div>
 
-      <!-- Interactive Term Sheet Preview Window -->
-      <div class="spec-window">
-        <div class="spec-window-bar">
-          <div class="window-dots" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
-          <div class="spec-tabs" role="tablist" aria-label="Deal Structure Preview">
-            <button type="button" class="spec-tab is-active" data-spec="retainer" role="tab" aria-selected="true">retainer.json</button>
-            <button type="button" class="spec-tab" data-spec="loan" role="tab" aria-selected="false">token-loan.json</button>
-            <button type="button" class="spec-tab" data-spec="hybrid" role="tab" aria-selected="false">hybrid.json</button>
-          </div>
+      <!-- Monochrome Studio Hardware Stage -->
+      <figure class="hero-media-frame">
+        <img
+          src="assets/hero-monolith.jpg"
+          alt="Matte black anodized aluminum monolith with three angled precision vents"
+        />
+      </figure>
+
+      <!-- Human-Readable Deal Structure Strip (No Code) -->
+      <div class="deal-strip">
+        <div class="deal-strip-tabs" role="tablist" aria-label="Liquidity Deal Models">
+          <button type="button" class="deal-tab is-active" data-spec="retainer" role="tab" aria-selected="true">Monthly Retainer</button>
+          <button type="button" class="deal-tab" data-spec="loan" role="tab" aria-selected="false">Token Loan + Option</button>
+          <button type="button" class="deal-tab" data-spec="hybrid" role="tab" aria-selected="false">Hybrid Mandate</button>
         </div>
-        <div class="spec-window-body">
-          <pre class="spec-code-pane" id="specCodePane"></pre>
-          <div class="spec-summary-pane">
-            <div>
-              <h2 class="spec-summary-title" id="specSummaryTitle">Monthly Retainer (MMaaS)</h2>
-              <p class="spec-summary-desc" id="specSummaryDesc">
-                You keep 100% custody of your tokens on your own exchange accounts via trade-only API keys and pay a predictable monthly desk fee.
-              </p>
-            </div>
-            <div class="spec-pill-row" id="specPills"></div>
+        <div class="deal-strip-body">
+          <div>
+            <h2 class="deal-strip-title" id="specSummaryTitle">Monthly Retainer</h2>
+            <p class="deal-strip-desc" id="specSummaryDesc">
+              You keep 100% custody of your tokens on your own exchange accounts via trade-only API keys and pay a predictable monthly desk fee.
+            </p>
           </div>
+          <div class="deal-strip-stats" id="specStats"></div>
         </div>
       </div>
+    </section>
+
+    <!-- Row 1.5: Editorial Studio Photography Showcase -->
+    <section class="grid-section split-2">
+      <span class="crosshair crosshair-bl" aria-hidden="true"></span>
+      <span class="crosshair crosshair-br" aria-hidden="true"></span>
+
+      <article class="photo-cell reveal">
+        <div class="photo-wrap">
+          <img
+            src="assets/hardware-dial.jpg"
+            alt="Brushed aluminum precision rotary dial and mechanical gauge"
+          />
+        </div>
+        <div class="photo-caption">
+          <span class="cell-kicker">Precision Terms</span>
+          <h2 class="cell-heading">Control over every basis point.</h2>
+          <p class="cell-copy" style="margin-bottom: 0;">
+            Set clear bid-ask spread limits, +/-2% orderbook depth targets, and uptime standards upfront so both sides sign the exact same expectations.
+          </p>
+        </div>
+      </article>
+
+      <article class="photo-cell reveal">
+        <div class="photo-wrap">
+          <img
+            src="assets/solana-blocks.jpg"
+            alt="Three staggered white ceramic and smoked glass architectural slabs"
+          />
+        </div>
+        <div class="photo-caption">
+          <span class="cell-kicker">Multi-Chain + CEX</span>
+          <h2 class="cell-heading">Built for Solana, EVM, and major exchanges.</h2>
+          <p class="cell-copy" style="margin-bottom: 0;">
+            Whether you are launching on Jupiter and Raydium, scaling on Base and Arbitrum, or listing on Binance and Bybit, match with desks that actually trade your venues.
+          </p>
+        </div>
+      </article>
     </section>
 
     <!-- Row 2: Real Deal Cost Calculator + Live Orderbook Spread Visualizer -->

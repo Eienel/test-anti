@@ -6,45 +6,36 @@
   "use strict";
 
   /* ------------------------------------------------------------------------
-     1. Interactive Hero Term-Sheet Preview Data
+     1. Interactive Hero Deal Structure Strip (Plain English, Zero Code)
      ------------------------------------------------------------------------ */
 
   const SPEC_MODELS = {
     retainer: {
-      title: "Monthly Retainer (MMaaS)",
+      title: "Monthly Retainer",
       desc: "You keep 100% custody of your tokens on your own exchange accounts via trade-only API keys and pay a predictable monthly desk fee.",
-      pills: ["0% Token Dilution", "Full Custody", "$4k - $15k/mo Typical"],
-      code: `{
-  "model": "retainer_mmaas",
-  "custody": "client_owned_subaccounts",
-  "api_permissions": ["trade_only", "no_withdrawals"],
-  "monthly_fee_usd": "4000 - 15000",
-  "sla": { "spread_max": "0.15%", "uptime_min": "99.5%" }
-}`
+      stats: [
+        { k: "Custody", v: "100% Yours" },
+        { k: "Dilution", v: "0% Supply" },
+        { k: "Typical Fee", v: "$4k - $15k/mo" }
+      ]
     },
     loan: {
       title: "Token Loan + Call Option",
-      desc: "No upfront monthly cash fee. You lend a small percentage of token supply for 12 to 24 months, and the desk supplies stablecoin liquidity.",
-      pills: ["0.5% - 2% Supply Loan", "Tiered Strikes", "European Expiry Preferred"],
-      code: `{
-  "model": "token_loan_call_option",
-  "loan_allocation": "1.0% - 2.0% supply",
-  "term_months": 12,
-  "strike_tranches": ["1.5x", "2.0x", "3.0x"],
-  "option_style": "european_expiry"
-}`
+      desc: "No upfront monthly cash fee. You lend a small slice of token supply for 12 to 24 months, and the market maker brings its own stablecoin liquidity.",
+      stats: [
+        { k: "Loan Size", v: "0.5% - 2.0%" },
+        { k: "Term", v: "12 - 24 Mo" },
+        { k: "Strikes", v: "1.5x - 3.0x" }
+      ]
     },
     hybrid: {
       title: "Hybrid Mandate",
-      desc: "Combines a reduced monthly retainer with a smaller token loan and higher strike prices to balance runway preservation and upside.",
-      pills: ["Lower Cash Burn", "Capped Dilution", "CEX-Compliant KPIs"],
-      code: `{
-  "model": "hybrid_retainer_loan",
-  "monthly_fee_usd": "2500 - 5000",
-  "loan_allocation": "0.25% - 0.75% supply",
-  "profit_sharing": false,
-  "reporting": "live_2pct_depth_audit"
-}`
+      desc: "Combines a reduced monthly retainer with a smaller token loan and higher strike prices to balance cash runway and upside protection.",
+      stats: [
+        { k: "Cash Fee", v: "$2.5k - $5k/mo" },
+        { k: "Loan Size", v: "0.25% - 0.75%" },
+        { k: "Compliance", v: "CEX Ready" }
+      ]
     }
   };
 
@@ -178,26 +169,26 @@
   document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
   /* ------------------------------------------------------------------------
-     4. Hero Spec Window Tabs
+     4. Hero Deal Structure Strip Tabs (Zero Code)
      ------------------------------------------------------------------------ */
 
-  const specCodePane = document.getElementById("specCodePane");
   const specSummaryTitle = document.getElementById("specSummaryTitle");
   const specSummaryDesc = document.getElementById("specSummaryDesc");
-  const specPills = document.getElementById("specPills");
+  const specStats = document.getElementById("specStats");
 
   function renderSpecTab(key) {
     const data = SPEC_MODELS[key];
     if (!data) return;
-    specCodePane.textContent = data.code;
     specSummaryTitle.textContent = data.title;
     specSummaryDesc.textContent = data.desc;
-    specPills.innerHTML = data.pills.map((p) => `<span class="mini-tag">${p}</span>`).join("");
+    specStats.innerHTML = data.stats
+      .map((s) => `<div class="deal-stat-item"><span>${s.k}</span><strong>${s.v}</strong></div>`)
+      .join("");
   }
 
-  document.querySelectorAll(".spec-tab").forEach((tab) => {
+  document.querySelectorAll(".deal-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
-      document.querySelectorAll(".spec-tab").forEach((t) => {
+      document.querySelectorAll(".deal-tab").forEach((t) => {
         t.classList.remove("is-active");
         t.setAttribute("aria-selected", "false");
       });
