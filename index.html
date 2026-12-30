@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XPLO | Solana Market Maker Matching &amp; Liquidity Mandates</title>
+  <meta name="description" content="XPLO matches Web3 protocols on Solana with vetted institutional market makers. Transparent SLA terms, verifiable on-chain depth, and direct mandate execution." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2308080a'/%3E%3Cpath d='M7 9h16l-2 3H5l2-3zm2 5.5h16l2 3H11l-2-3zm-2 5.5h16l-2 3H5l2-3z' fill='%23f5f5f7'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fixed Translucent Navigation -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="XPLO Home">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+        <span>XPLO</span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="#match-engine">Match Engine</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#depth-telemetry">Depth Telemetry</a></li>
+          <li><a href="#process">Process</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="slot-readout" title="Simulated Solana Mainnet Slot Telemetry">
+          <span class="slot-dot" aria-hidden="true"></span>
+          <span>SLOT <span id="slotCounter">312,849,104</span></span>
+        </div>
+        <button type="button" class="btn btn-light btn-sm btn-nav-cta" id="openRequestModalNav">
+          Request Match
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section: Matte Obsidian -->
+    <section class="hero" data-theme="dark">
+      <div class="container">
+        <div class="hero-top reveal">
+          <p class="hero-kicker">SOLANA LIQUIDITY MATCHING // MODEL 01</p>
+          <h1 class="hero-title">Liquidity, matched with precision.</h1>
+          <p class="hero-subtitle">
+            XPLO connects Web3 protocols with vetted institutional market makers on Solana. Transparent SLA terms, verifiable on-chain depth, and direct mandate execution.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#match-engine" class="btn btn-light" id="heroLaunchBtn">Launch Match Finder</a>
+            <button type="button" class="btn btn-outline-light" id="heroDeskApplyBtn">Apply as a Desk</button>
+          </div>
+        </div>
+
+        <figure class="hero-stage reveal reveal-delay-1" id="heroStage">
+          <img
+            src="assets/hero-monolith.jpg"
+            alt="Matte black anodized aluminum hardware monolith with three angled Solana-inspired precision vents"
+            id="heroImage"
+          />
+          <figcaption class="hero-stage-caption">
+            <span>SYS // XPLO MATCH ENGINE v2.4</span>
+            <span>SOLANA MAINNET-BETA / 400MS FINALITY</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- Architectural Metrics Band -->
+      <div class="metrics-band">
+        <div class="container">
+          <div class="metrics-grid">
+            <div class="metric-cell reveal">
+              <span class="metric-value" data-count-target="4.8" data-prefix="$" data-suffix="B+">$4.8B+</span>
+              <span class="metric-label">Matched On-Chain Liquidity</span>
+            </div>
+            <div class="metric-cell reveal reveal-delay-1">
+              <span class="metric-value" data-count-target="42" data-prefix="" data-suffix="">42</span>
+              <span class="metric-label">Vetted Solana Trading Desks</span>
+            </div>
+            <div class="metric-cell reveal reveal-delay-2">
+              <span class="metric-value" data-count-target="400" data-prefix="" data-suffix="ms">400ms</span>
+              <span class="metric-label">Slot-Aligned Quote Verification</span>
+            </div>
+            <div class="metric-cell reveal reveal-delay-3">
+              <span class="metric-value" data-count-target="0.08" data-prefix="" data-suffix="%">0.08%</span>
+              <span class="metric-label">Median Quoted Spread at +/-2%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Matching Engine: Gallery Alabaster -->
+    <section class="section-light" id="match-engine" data-theme="light">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <span class="section-eyebrow">01 / INTERACTIVE MATCHING CONSOLE</span>
+            <h2 class="section-title">Pair your protocol with the right liquidity desk.</h2>
+          </div>
+
+          <div class="segmented-control" id="roleToggle" data-mode="protocol" role="tablist" aria-label="Matching Mode">
+            <span class="segmented-thumb" aria-hidden="true"></span>
+            <button type="button" class="segmented-btn is-active" id="modeProtocolBtn" role="tab" aria-selected="true">
+              Web3 Protocols
+            </button>
+            <button type="button" class="segmented-btn" id="modeMmBtn" role="tab" aria-selected="false">
+              Market Makers
+            </button>
+          </div>
+        </div>
+
+        <div class="matcher-shell">
+          <!-- Left Filter / Mandate Configurator -->
+          <aside class="matcher-controls reveal" aria-label="Mandate Parameters">
+            <div class="control-block">
+              <label class="control-label" for="categorySelect">
+                <span>Product Category</span>
+                <span>01</span>
+              </label>
+              <select id="categorySelect" class="control-select">
+                <option value="all">All Web3 Categories</option>
+                <option value="spot">Spot DEX &amp; SPL Tokens</option>
+                <option value="perps">Perpetuals &amp; Derivatives</option>
+                <option value="stable">Stablecoins &amp; RWA</option>
+                <option value="lst">LST &amp; DeFi Yield</option>
+              </select>
+            </div>
+
+            <div class="control-block">
+              <div class="control-label">
+                <span>Target Solana Venues</span>
+                <span>02</span>
+              </div>
+              <div class="chip-group" id="venueChips" role="group" aria-label="Target Solana Venues">
+                <button type="button" class="chip is-selected" data-venue="Jupiter">Jupiter</button>
+                <button type="button" class="chip is-selected" data-venue="Raydium">Raydium</button>
+                <button type="button" class="chip" data-venue="Phoenix">Phoenix</button>
+                <button type="button" class="chip" data-venue="Orca">Orca</button>
+                <button type="button" class="chip" data-venue="Drift">Drift</button>
+                <button type="button" class="chip" data-venue="Meteora">Meteora</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <div class="control-label">
+                <span>Liquidity Tier</span>
+                <span>03</span>
+              </div>
+              <div class="chip-group" id="tierChips" role="group" aria-label="Liquidity Tier">
+                <button type="button" class="chip" data-tier="all">Any Size</button>
+                <button type="button" class="chip is-selected" data-tier="mid">$2M - $10M</button>
+                <button type="button" class="chip" data-tier="seed">$500K - $2M</button>
+                <button type="button" class="chip" data-tier="inst">$10M+</button>
+              </div>
+            </div>
+
+            <div class="control-block">
+              <label class="control-label" for="structureSelect">
+                <span>Mandate Structure</span>
+                <span>04</span>
+              </label>
+              <select id="structureSelect" class="control-select">
+                <option value="all">All Deal Structures</option>
+                <option value="retainer">Retainer + Inventory Loan</option>
+                <option value="option">Token Call Option</option>
+                <option value="feeshare">Fee-Share / Rebate Split</option>
+              </select>
+            </div>
+          </aside>
+
+          <!-- Right Ranked Results Column -->
+          <div>
+            <div class="matcher-summary-bar">
+              <span class="result-count" id="resultCountLabel">SHOWING 6 VETTED SOLANA DESKS</span>
+              <button type="button" class="reset-link" id="resetFiltersBtn">Reset Parameters</button>
+            </div>
+            <div class="results-list" id="resultsList" aria-live="polite">
+              <!-- Dynamically rendered by app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Craft & Hardware Precision: Deep Obsidian -->
+    <section class="section-dark" id="architecture" data-theme="dark">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <span class="section-eyebrow">02 / ARCHITECTURAL STANDARD</span>
+            <h2 class="section-title">Engineered for Solana execution, without opaque middlemen.</h2>
+          </div>
+          <p class="section-lead">
+            Most liquidity agreements fail on misaligned incentives and unverifiable spreads. XPLO replaces cold Telegram intros with measurable on-chain criteria.
+          </p>
+        </div>
+
+        <div class="editorial-grid">
+          <article class="editorial-frame reveal">
+            <div class="editorial-frame-img">
+              <img
+                src="assets/hardware-dial.jpg"
+                alt="Retro precision brushed aluminum rotary dial and mechanical gauge"
+              />
+            </div>
+            <div class="editorial-frame-body">
+              <p class="editorial-frame-code">CALIBRATION // SLA PARAMETERS</p>
+              <h3 class="editorial-frame-title">Tactile control over every basis point.</h3>
+              <p class="editorial-frame-text">
+                Define exact bid-ask depth targets, inventory caps, and Jito bundle priority rules before a single wallet signs. Both sides inspect the same deterministic term sheet.
+              </p>
+            </div>
+          </article>
+
+          <article class="editorial-frame reveal reveal-delay-1">
+            <div class="editorial-frame-img">
+              <img
+                src="assets/solana-blocks.jpg"
+                alt="Three staggered white ceramic and smoked glass slabs in gallery lighting"
+              />
+            </div>
+            <div class="editorial-frame-body">
+              <p class="editorial-frame-code">TOPOLOGY // MULTI-VENUE ROUTING</p>
+              <h3 class="editorial-frame-title">Built natively for Solana orderbooks and AMMs.</h3>
+              <p class="editorial-frame-text">
+                From Phoenix central limit orderbooks to concentrated Meteora DLMM and Raydium CLMM pools, desks are scored on real slot-level uptime and fill consistency.
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar-item reveal">
+            <p class="pillar-num">01 / DETERMINISTIC SCORING</p>
+            <h3 class="pillar-title">Verified Execution History</h3>
+            <p class="pillar-text">
+              Every desk in the directory is audited through read-only historical wallet telemetry. Zero self-reported volume inflation or wash-trade metrics.
+            </p>
+          </div>
+          <div class="pillar-item reveal reveal-delay-1">
+            <p class="pillar-num">02 / CLEAN MANDATES</p>
+            <h3 class="pillar-title">Standardized Token Loans</h3>
+            <p class="pillar-text">
+              Compare retainer fees, call-option strike curves, and clawback clauses side by side in a single monochrome specification sheet.
+            </p>
+          </div>
+          <div class="pillar-item reveal reveal-delay-2">
+            <p class="pillar-num">03 / CONTINUOUS TELEMETRY</p>
+            <h3 class="pillar-title">Live Slot Proof of Depth</h3>
+            <p class="pillar-text">
+              Once matched, protocols monitor live +/-2% depth compliance across every integrated venue with automated epoch reporting.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Orderbook Depth Visualizer: Pure White -->
+    <section class="section-pure" id="depth-telemetry" data-theme="light">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <span class="section-eyebrow">03 / LIVE DEPTH SIMULATION</span>
+            <h2 class="section-title">Observe the spread tighten in real time.</h2>
+          </div>
+          <p class="section-lead">
+            Toggle between an unmanaged SPL launch book and a post-match XPLO liquidity mandate across Solana slots.
+          </p>
+        </div>
+
+        <div class="depth-panel reveal">
+          <div class="depth-toolbar">
+            <div class="depth-meta">
+              <span class="depth-pair">SOL-ASSET / USDC</span>
+              <span>VENUE: PHOENIX + JUPITER ROUTE</span>
+              <span id="depthTickStatus">STATE: POST-MATCH SLA</span>
+            </div>
+            <div class="depth-toggle" role="group" aria-label="Orderbook State Toggle">
+              <button type="button" id="bookPreBtn">Pre-Match (Thin)</button>
+              <button type="button" id="bookPostBtn" class="is-active">Post-Match (XPLO SLA)</button>
+            </div>
+          </div>
+
+          <div class="depth-canvas-wrap">
+            <canvas id="depthCanvas" aria-label="Animated monochrome orderbook depth curve"></canvas>
+          </div>
+
+          <div class="depth-stats-row">
+            <div class="depth-stat">
+              <p class="depth-stat-label">Bid / Ask Spread</p>
+              <p class="depth-stat-val" id="statSpread">0.07%</p>
+            </div>
+            <div class="depth-stat">
+              <p class="depth-stat-label">Depth Within +/-2%</p>
+              <p class="depth-stat-val" id="statDepth">$1,420,000</p>
+            </div>
+            <div class="depth-stat">
+              <p class="depth-stat-label">100K Order Slippage</p>
+              <p class="depth-stat-val" id="statSlippage">0.14%</p>
+            </div>
+            <div class="depth-stat">
+              <p class="depth-stat-label">Quote Refresh Cadence</p>
+              <p class="depth-stat-val" id="statCadence">400ms</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-Step Process Timeline: Alabaster -->
+    <section class="section-light" id="process" data-theme="light">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <span class="section-eyebrow">04 / EXECUTION WORKFLOW</span>
+            <h2 class="section-title">From mandate brief to active quotes in 72 hours.</h2>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card reveal">
+            <p class="step-index">STEP 01 // SPECIFICATION</p>
+            <div>
+              <h3 class="step-title">Publish Your Mandate</h3>
+              <p class="step-desc">
+                Specify tokenomics, target Solana DEX venues, and inventory budget. Sensitive treasury details stay gated until mutual NDA approval.
+              </p>
+            </div>
+          </article>
+
+          <article class="step-card reveal reveal-delay-1">
+            <p class="step-index">STEP 02 // SHORTLIST &amp; QUOTES</p>
+            <div>
+              <h3 class="step-title">Compare Standardized Bids</h3>
+              <p class="step-desc">
+                Receive structured proposals from 3 to 5 matched desks with transparent retainer rates, option terms, and historical uptime proofs.
+              </p>
+            </div>
+          </article>
+
+          <article class="step-card reveal reveal-delay-2">
+            <p class="step-index">STEP 03 // LIVE DEPLOYMENT</p>
+            <div>
+              <h3 class="step-title">Activate &amp; Verify On-Chain</h3>
+              <p class="step-desc">
+                Sign directly with your chosen desk and connect read-only XPLO telemetry to track SLA compliance across every Solana epoch.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing CTA: Obsidian -->
+    <section class="section-dark" data-theme="dark">
+      <div class="container">
+        <div class="closing-cta reveal">
+          <p class="hero-kicker">DIRECT INSTITUTIONAL ACCESS</p>
+          <h2 class="closing-title">Ready to deepen your orderbook?</h2>
+          <p class="closing-sub">
+            Submit a confidential liquidity brief or register your quantitative trading desk for vetted Solana mandates.
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-light" id="closingProtocolBtn">Submit Protocol Brief</button>
+            <button type="button" class="btn btn-outline-light" id="closingDeskBtn">Register Trading Desk</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>XPLO SYSTEMS // SOLANA LIQUIDITY MATCHING</span>
+      <div class="footer-links">
+        <a href="#match-engine">Directory</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#depth-telemetry">Telemetry</a>
+        <a href="#process">Workflow</a>
+      </div>
+      <span>&copy; 2026 XPLO. ALL RIGHTS RESERVED.</span>
+    </div>
+  </footer>
+
+  <!-- Unified Modal for Desk Dossier & Match Request -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog" id="modalDialog">
+      <div class="modal-header">
+        <div>
+          <p class="serial-tag" id="modalEyebrow">MANDATE INTAKE</p>
+          <h3 class="modal-title" id="modalTitle">Request a Match</h3>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modalBody">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
