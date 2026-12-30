@@ -1,26 +1,27 @@
 /* ==========================================================================
-   XPLO // Interactive Matching Engine, Depth Visualizer & Motion System
+   XPLO // Multi-Chain Matching Engine, Depth Visualizer & Motion System
    ========================================================================== */
 
 (() => {
   "use strict";
 
   /* ------------------------------------------------------------------------
-     1. Curated Solana Institutional Market Makers & Active Protocol Mandates
+     1. Curated Multi-Chain Market Makers & Active Web3 Product Mandates
      ------------------------------------------------------------------------ */
 
   const MARKET_MAKERS = [
     {
       id: "MM-01",
       name: "Kestrel Quantitative",
-      summary: "Sub-20ms Jito-colocated desk focused on high-throughput Solana spot books and token launches.",
+      summary: "High-frequency multi-chain desk focused on TGE launches, Tier-1 CEX books, and deep Solana DEX routing.",
+      networks: ["solana", "cex", "evm"],
       categories: ["spot", "lst"],
-      venues: ["Jupiter", "Raydium", "Phoenix", "Meteora"],
+      venues: ["Binance", "Bybit", "Jupiter", "Raydium"],
       tiers: ["mid", "inst"],
       structures: ["retainer", "option"],
       depth2Pct: "$2.4M",
       uptime: "99.96%",
-      latency: "16ms Shreds",
+      latency: "Global Colocated",
       avgSpread: "0.06%",
       minTerm: "6 Months",
       hq: "Zurich / Singapore"
@@ -28,14 +29,15 @@
     {
       id: "MM-02",
       name: "Aurelia Liquidity Desk",
-      summary: "Institutional perpetuals and cross-margin liquidity provider specializing in Drift and Phoenix orderbooks.",
+      summary: "Institutional perpetuals and spot liquidity provider covering Binance, Hyperliquid, and major L2 venues.",
+      networks: ["cex", "alt", "evm"],
       categories: ["perps", "spot"],
-      venues: ["Drift", "Phoenix", "Jupiter"],
+      venues: ["Binance", "Bybit", "Hyperliquid", "Uniswap"],
       tiers: ["inst", "mid"],
       structures: ["retainer", "feeshare"],
       depth2Pct: "$4.8M",
       uptime: "99.98%",
-      latency: "14ms Colocated",
+      latency: "Direct Exchange API",
       avgSpread: "0.05%",
       minTerm: "12 Months",
       hq: "London / Chicago"
@@ -43,14 +45,15 @@
     {
       id: "MM-03",
       name: "Boreal Flow",
-      summary: "Peg-defense and tight-range concentrated liquidity specialist for Solana stablecoins, RWA treasuries, and LSTs.",
+      summary: "Peg-defense and concentrated liquidity specialist for stablecoins, RWA treasuries, and liquid staking tokens.",
+      networks: ["evm", "solana"],
       categories: ["stable", "lst"],
-      venues: ["Orca", "Raydium", "Meteora", "Jupiter"],
+      venues: ["Uniswap", "Jupiter", "Raydium", "Binance"],
       tiers: ["mid", "inst", "seed"],
       structures: ["retainer", "feeshare"],
       depth2Pct: "$3.1M",
       uptime: "99.95%",
-      latency: "21ms RPC Mesh",
+      latency: "Multi-Region Mesh",
       avgSpread: "0.03%",
       minTerm: "6 Months",
       hq: "Toronto / Zug"
@@ -58,14 +61,15 @@
     {
       id: "MM-04",
       name: "Vektor Labs",
-      summary: "Emerging protocol partner offering transparent option-aligned inventory support for TGE and early SPL markets.",
+      summary: "Growth-stage token launch partner offering transparent option-aligned inventory support for early DEX and CEX markets.",
+      networks: ["solana", "evm", "cex"],
       categories: ["spot", "perps"],
-      venues: ["Raydium", "Meteora", "Jupiter", "Orca"],
+      venues: ["Bybit", "Jupiter", "Raydium", "Uniswap"],
       tiers: ["seed", "mid"],
       structures: ["option", "retainer"],
       depth2Pct: "$920K",
       uptime: "99.91%",
-      latency: "24ms Dedicated",
+      latency: "Dedicated Nodes",
       avgSpread: "0.11%",
       minTerm: "3 Months",
       hq: "New York / Amsterdam"
@@ -73,14 +77,15 @@
     {
       id: "MM-05",
       name: "Meridian Trading",
-      summary: "Multi-venue automated arbitrage and inventory balancing desk with deep USDC reserves on Solana Mainnet.",
+      summary: "Full-stack CEX and DEX arbitrage desk with deep stablecoin reserves across Ethereum, Base, Solana, and Sui.",
+      networks: ["cex", "evm", "solana", "alt"],
       categories: ["spot", "stable", "perps"],
-      venues: ["Jupiter", "Phoenix", "Orca", "Drift", "Raydium"],
+      venues: ["Binance", "Bybit", "Uniswap", "Jupiter", "Hyperliquid"],
       tiers: ["inst", "mid"],
       structures: ["retainer", "option", "feeshare"],
       depth2Pct: "$5.2M",
       uptime: "99.97%",
-      latency: "15ms Jito Direct",
+      latency: "Sub-20ms Routing",
       avgSpread: "0.05%",
       minTerm: "9 Months",
       hq: "Singapore / Tokyo"
@@ -88,14 +93,15 @@
     {
       id: "MM-06",
       name: "Solstice Capital Markets",
-      summary: "Boutique quant desk dedicated exclusively to Solana DeFi primitives, LST pegs, and structured yield pairs.",
+      summary: "Boutique quant desk dedicated to on-chain DeFi primitives, staking pegs, and active L2 liquidity management.",
+      networks: ["evm", "solana", "alt"],
       categories: ["lst", "spot", "stable"],
-      venues: ["Meteora", "Orca", "Jupiter", "Raydium"],
+      venues: ["Uniswap", "Jupiter", "Raydium", "Hyperliquid"],
       tiers: ["seed", "mid"],
       structures: ["feeshare", "option"],
       depth2Pct: "$1.15M",
       uptime: "99.93%",
-      latency: "19ms Staked RPC",
+      latency: "Multi-Chain RPC",
       avgSpread: "0.09%",
       minTerm: "6 Months",
       hq: "Berlin / Dubai"
@@ -106,14 +112,15 @@
     {
       id: "PR-104",
       name: "Kora Perpetuals",
-      summary: "Seeking two institutional desks to seed SOL-PERP and ETH-PERP orderbooks ahead of mainnet v2 migration.",
+      summary: "Seeking two institutional desks to seed perpetual orderbooks ahead of mainnet v2 launch across CEX and DEX.",
+      networks: ["alt", "cex"],
       categories: ["perps"],
-      venues: ["Drift", "Phoenix", "Jupiter"],
+      venues: ["Hyperliquid", "Bybit", "Binance"],
       tiers: ["inst", "mid"],
       structures: ["feeshare", "retainer"],
       depth2Pct: "$3.0M Target",
       uptime: "99.90% SLA",
-      latency: "< 25ms Req",
+      latency: "24/7 Desk Req",
       avgSpread: "0.08% Max",
       minTerm: "12 Months",
       hq: "Audit: OtterSec"
@@ -121,29 +128,31 @@
     {
       id: "PR-108",
       name: "Helios USD (hUSD)",
-      summary: "Treasury-backed Solana stablecoin requiring tight 3bps peg liquidity across Orca Whirlpools and Meteora pools.",
+      summary: "Treasury-backed multi-chain stablecoin requiring tight 3bps peg liquidity across Uniswap, Jupiter, and Bybit.",
+      networks: ["evm", "solana", "cex"],
       categories: ["stable"],
-      venues: ["Orca", "Meteora", "Jupiter"],
+      venues: ["Uniswap", "Jupiter", "Bybit"],
       tiers: ["inst", "mid"],
       structures: ["retainer"],
       depth2Pct: "$5.0M Target",
       uptime: "99.95% SLA",
-      latency: "< 30ms Req",
+      latency: "24/7 Desk Req",
       avgSpread: "0.03% Max",
       minTerm: "12 Months",
       hq: "Audit: Neodyme"
     },
     {
       id: "PR-112",
-      name: "Strata Staked SOL",
-      summary: "Liquid staking protocol onboarding a primary desk for secondary market peg stability and instant unstake routing.",
+      name: "Strata Staking",
+      summary: "Liquid staking protocol onboarding a primary market maker for secondary market peg stability on Base and Solana.",
+      networks: ["evm", "solana"],
       categories: ["lst", "spot"],
-      venues: ["Jupiter", "Raydium", "Orca"],
+      venues: ["Uniswap", "Jupiter", "Raydium"],
       tiers: ["mid"],
       structures: ["retainer", "feeshare"],
       depth2Pct: "$1.8M Target",
       uptime: "99.92% SLA",
-      latency: "< 25ms Req",
+      latency: "24/7 Desk Req",
       avgSpread: "0.06% Max",
       minTerm: "6 Months",
       hq: "Audit: Trail of Bits"
@@ -151,14 +160,15 @@
     {
       id: "PR-119",
       name: "Talisman Compute",
-      summary: "DePIN GPU network launching SPL governance token. Looking for clean token-loan liquidity across Raydium and Phoenix.",
+      summary: "DePIN GPU network preparing TGE. Looking for clean token-loan or retainer liquidity across Bybit, Raydium, and Jupiter.",
+      networks: ["solana", "cex"],
       categories: ["spot"],
-      venues: ["Raydium", "Phoenix", "Jupiter"],
+      venues: ["Bybit", "Raydium", "Jupiter"],
       tiers: ["seed", "mid"],
       structures: ["option", "retainer"],
       depth2Pct: "$850K Target",
       uptime: "99.85% SLA",
-      latency: "< 40ms Req",
+      latency: "TGE Ready",
       avgSpread: "0.15% Max",
       minTerm: "6 Months",
       hq: "Audit: Sec3"
@@ -170,12 +180,13 @@
      ------------------------------------------------------------------------ */
 
   const state = {
-    mode: "protocol", // "protocol" = find MMs, "mm" = browse protocol mandates
+    mode: "protocol",
+    network: "all",
     category: "all",
-    venues: new Set(["Jupiter", "Raydium"]),
+    venues: new Set(["Binance", "Jupiter"]),
     tier: "mid",
     structure: "all",
-    bookMode: "post" // "pre" or "post"
+    bookMode: "post"
   };
 
   /* ------------------------------------------------------------------------
@@ -183,10 +194,11 @@
      ------------------------------------------------------------------------ */
 
   const siteHeader = document.getElementById("siteHeader");
-  const slotCounter = document.getElementById("slotCounter");
+  const scrollProgress = document.getElementById("scrollProgress");
   const roleToggle = document.getElementById("roleToggle");
   const modeProtocolBtn = document.getElementById("modeProtocolBtn");
   const modeMmBtn = document.getElementById("modeMmBtn");
+  const networkSelect = document.getElementById("networkSelect");
   const categorySelect = document.getElementById("categorySelect");
   const structureSelect = document.getElementById("structureSelect");
   const venueChips = document.querySelectorAll("#venueChips .chip");
@@ -202,19 +214,7 @@
   const modalCloseBtn = document.getElementById("modalCloseBtn");
 
   /* ------------------------------------------------------------------------
-     4. Live Solana Slot Ticker (400ms cadence)
-     ------------------------------------------------------------------------ */
-
-  let currentSlot = 312849104;
-  setInterval(() => {
-    currentSlot += 1;
-    if (slotCounter) {
-      slotCounter.textContent = currentSlot.toLocaleString("en-US");
-    }
-  }, 400);
-
-  /* ------------------------------------------------------------------------
-     5. Adaptive Header Theme on Scroll + Subtle Hero Parallax
+     4. Scroll Progress Hairline, Adaptive Header & Subtle Hero Parallax
      ------------------------------------------------------------------------ */
 
   const themedSections = Array.from(document.querySelectorAll("section[data-theme]"));
@@ -222,9 +222,12 @@
 
   function updateScrollEffects() {
     const scrollY = window.scrollY;
-    const headerOffset = 68;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    if (scrollProgress && maxScroll > 0) {
+      scrollProgress.style.transform = `scaleX(${Math.min(scrollY / maxScroll, 1)})`;
+    }
 
-    // Detect which section sits behind the fixed header
+    const headerOffset = 68;
     let activeTheme = "dark";
     for (const sec of themedSections) {
       const rect = sec.getBoundingClientRect();
@@ -235,16 +238,43 @@
     }
     siteHeader.classList.toggle("is-light", activeTheme === "light");
 
-    // Subtle Apple-style hardware parallax on hero studio photo
-    if (heroImage && scrollY < 900) {
-      const shift = Math.min(scrollY * 0.045, 36);
-      const scale = 1.01 + Math.min(scrollY * 0.00008, 0.05);
+    if (heroImage && scrollY < 960) {
+      const shift = Math.min(scrollY * 0.05, 42);
+      const scale = 1.01 + Math.min(scrollY * 0.00009, 0.055);
       heroImage.style.transform = `translate3d(0, ${shift}px, 0) scale(${scale})`;
     }
   }
 
   window.addEventListener("scroll", updateScrollEffects, { passive: true });
   updateScrollEffects();
+
+  /* ------------------------------------------------------------------------
+     5. Tactile Magnetic Buttons & Anodized Card Specular Sheen
+     ------------------------------------------------------------------------ */
+
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!prefersReduced) {
+    document.querySelectorAll(".magnetic").forEach((btn) => {
+      btn.addEventListener("mousemove", (e) => {
+        const rect = btn.getBoundingClientRect();
+        const x = (e.clientX - rect.left - rect.width / 2) * 0.14;
+        const y = (e.clientY - rect.top - rect.height / 2) * 0.18;
+        btn.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+      });
+      btn.addEventListener("mouseleave", () => {
+        btn.style.transform = "translate3d(0, 0, 0)";
+      });
+    });
+
+    document.querySelectorAll(".sheen-card").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      });
+    });
+  }
 
   /* ------------------------------------------------------------------------
      6. Scroll Reveal Observer & Metric Count-Up Motion
@@ -264,7 +294,7 @@
         }
       });
     },
-    { threshold: 0.14, rootMargin: "0px 0px -30px 0px" }
+    { threshold: 0.14, rootMargin: "0px 0px -24px 0px" }
   );
 
   document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
@@ -274,7 +304,7 @@
     const prefix = el.dataset.prefix || "";
     const suffix = el.dataset.suffix || "";
     const decimals = String(target).includes(".") ? String(target).split(".")[1].length : 0;
-    const duration = 900;
+    const duration = 950;
     const start = performance.now();
 
     function frame(now) {
@@ -294,12 +324,18 @@
      ------------------------------------------------------------------------ */
 
   function computeMatchScore(item) {
-    let score = 68;
+    let score = 66;
+
+    if (state.network === "all" || item.networks.includes(state.network)) {
+      score += 10;
+    } else {
+      score -= 12;
+    }
 
     if (state.category === "all" || item.categories.includes(state.category)) {
-      score += 12;
+      score += 10;
     } else {
-      score -= 14;
+      score -= 12;
     }
 
     if (state.venues.size > 0) {
@@ -307,24 +343,24 @@
       state.venues.forEach((v) => {
         if (item.venues.includes(v)) overlap += 1;
       });
-      score += Math.round((overlap / state.venues.size) * 14);
+      score += Math.round((overlap / state.venues.size) * 10);
     } else {
-      score += 10;
+      score += 8;
     }
 
     if (state.tier === "all" || item.tiers.includes(state.tier)) {
-      score += 4;
+      score += 3;
     } else {
-      score -= 8;
+      score -= 7;
     }
 
     if (state.structure === "all" || item.structures.includes(state.structure)) {
       score += 2;
     } else {
-      score -= 6;
+      score -= 5;
     }
 
-    return Math.max(54, Math.min(99, score));
+    return Math.max(52, Math.min(99, score));
   }
 
   function renderMatches() {
@@ -334,17 +370,17 @@
       .map((item) => ({ ...item, score: computeMatchScore(item) }))
       .sort((a, b) => b.score - a.score);
 
-    const entityLabel = state.mode === "protocol" ? "VETTED SOLANA DESKS" : "ACTIVE PROTOCOL MANDATES";
+    const entityLabel = state.mode === "protocol" ? "VETTED MARKET MAKERS" : "ACTIVE WEB3 PRODUCT BRIEFS";
     resultCountLabel.textContent = `SHOWING ${scored.length} ${entityLabel}`;
 
     resultsList.innerHTML = scored
       .map((item, idx) => {
         const venueText = item.venues.slice(0, 4).join(" / ");
-        const ctaText = state.mode === "protocol" ? "Inspect Dossier" : "View Mandate";
-        const badgeText = state.mode === "protocol" ? "ON-CHAIN VERIFIED" : "TREASURY VERIFIED";
+        const ctaText = state.mode === "protocol" ? "Inspect Dossier" : "View Brief";
+        const badgeText = state.mode === "protocol" ? "VETTED DESK" : "VERIFIED TEAM";
 
         return `
-          <article class="match-card" style="animation-delay: ${idx * 45}ms">
+          <article class="match-card" style="animation-delay: ${idx * 50}ms">
             <div>
               <div class="card-meta-row">
                 <span class="serial-tag">${item.id} // ${item.hq}</span>
@@ -389,7 +425,6 @@
       })
       .join("");
 
-    // Bind dossier buttons
     resultsList.querySelectorAll(".inspect-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = btn.dataset.itemId;
@@ -399,7 +434,6 @@
     });
   }
 
-  /* Matching Filter Event Listeners */
   modeProtocolBtn.addEventListener("click", () => {
     state.mode = "protocol";
     roleToggle.dataset.mode = "protocol";
@@ -417,6 +451,11 @@
     modeMmBtn.setAttribute("aria-selected", "true");
     modeProtocolBtn.classList.remove("is-active");
     modeProtocolBtn.setAttribute("aria-selected", "false");
+    renderMatches();
+  });
+
+  networkSelect.addEventListener("change", (e) => {
+    state.network = e.target.value;
     renderMatches();
   });
 
@@ -454,11 +493,13 @@
   });
 
   resetFiltersBtn.addEventListener("click", () => {
+    state.network = "all";
     state.category = "all";
     state.structure = "all";
     state.tier = "all";
-    state.venues = new Set(["Jupiter", "Raydium"]);
+    state.venues = new Set(["Binance", "Jupiter"]);
 
+    networkSelect.value = "all";
     categorySelect.value = "all";
     structureSelect.value = "all";
     tierChips.forEach((c) => c.classList.toggle("is-selected", c.dataset.tier === "all"));
@@ -481,7 +522,7 @@
   const statSlippage = document.getElementById("statSlippage");
   const statCadence = document.getElementById("statCadence");
 
-  let blend = 1; // 1 = Post-Match SLA, 0 = Pre-Match Thin
+  let blend = 1;
   let targetBlend = 1;
   let phase = 0;
 
@@ -496,13 +537,13 @@
       statSpread.textContent = "0.07%";
       statDepth.textContent = "$1,420,000";
       statSlippage.textContent = "0.14%";
-      statCadence.textContent = "400ms";
+      statCadence.textContent = "99.95%";
     } else {
       depthTickStatus.textContent = "STATE: PRE-MATCH (UNMANAGED)";
       statSpread.textContent = "1.84%";
       statDepth.textContent = "$118,000";
       statSlippage.textContent = "4.60%";
-      statCadence.textContent = "Irregular";
+      statCadence.textContent = "No SLA";
     }
   }
 
@@ -530,13 +571,12 @@
     const chartH = h - padBottom - padTop;
     const midX = w / 2;
 
-    // Smoothly interpolate between Pre-Match and Post-Match states
     blend += (targetBlend - blend) * 0.08;
-    phase += 0.018;
+    phase += 0.022;
 
     ctx.clearRect(0, 0, w, h);
 
-    // Subtle horizontal measurement ticks (retro oscilloscope precision)
+    // Subtle horizontal measurement ticks
     ctx.strokeStyle = "rgba(17, 17, 19, 0.07)";
     ctx.lineWidth = 1;
     for (let i = 0; i <= 4; i++) {
@@ -547,18 +587,17 @@
       ctx.stroke();
     }
 
-    // Spread gap shrinks dramatically when blend -> 1
     const halfSpread = (1 - blend) * (w * 0.095) + blend * (w * 0.012);
-    const steps = 42;
+    const steps = 46;
 
-    // Draw Bid Curve (Left of Midpoint)
+    // Bid Curve
     ctx.beginPath();
     ctx.moveTo(midX - halfSpread, h - padBottom);
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       const x = midX - halfSpread - t * (midX - halfSpread - 16);
-      const preCurve = Math.pow(t, 1.8) * 0.32 + Math.sin(t * 9 + phase) * 0.018;
-      const postCurve = Math.pow(t, 0.72) * 0.86 + Math.sin(t * 6 + phase) * 0.01;
+      const preCurve = Math.pow(t, 1.8) * 0.32 + Math.sin(t * 9 + phase) * 0.02;
+      const postCurve = Math.pow(t, 0.72) * 0.86 + Math.sin(t * 6 + phase) * 0.012;
       const normY = preCurve * (1 - blend) + postCurve * blend;
       const y = h - padBottom - Math.max(0, normY) * chartH;
       ctx.lineTo(x, y);
@@ -572,14 +611,14 @@
     ctx.lineWidth = 1.75;
     ctx.stroke();
 
-    // Draw Ask Curve (Right of Midpoint)
+    // Ask Curve
     ctx.beginPath();
     ctx.moveTo(midX + halfSpread, h - padBottom);
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       const x = midX + halfSpread + t * (midX - halfSpread - 16);
-      const preCurve = Math.pow(t, 1.95) * 0.28 + Math.cos(t * 8 + phase) * 0.016;
-      const postCurve = Math.pow(t, 0.75) * 0.84 + Math.cos(t * 6 + phase) * 0.01;
+      const preCurve = Math.pow(t, 1.95) * 0.28 + Math.cos(t * 8 + phase) * 0.018;
+      const postCurve = Math.pow(t, 0.75) * 0.84 + Math.cos(t * 6 + phase) * 0.012;
       const normY = preCurve * (1 - blend) + postCurve * blend;
       const y = h - padBottom - Math.max(0, normY) * chartH;
       ctx.lineTo(x, y);
@@ -593,7 +632,7 @@
     ctx.lineWidth = 1.75;
     ctx.stroke();
 
-    // Crisp Mid-Price Hairline with subtle Solana mineral accent
+    // Crisp Mid-Price Hairline
     ctx.save();
     ctx.setLineDash([4, 4]);
     ctx.strokeStyle = "#169c77";
@@ -604,14 +643,22 @@
     ctx.stroke();
     ctx.restore();
 
-    // Monospace Axis Labels
+    // Subtle animated quote marker dots at bid & ask edges
+    ctx.fillStyle = "#111113";
+    ctx.beginPath();
+    ctx.arc(midX - halfSpread, h - padBottom - 2, 3, 0, Math.PI * 2);
+    ctx.arc(midX + halfSpread, h - padBottom - 2, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dynamic Mid Price micro-tick
+    const simMid = (1.482 + Math.sin(phase * 0.6) * 0.004).toFixed(3);
     ctx.fillStyle = "#6e6e73";
     ctx.font = '11px "IBM Plex Mono", monospace';
     ctx.textAlign = "left";
     ctx.fillText("BIDS (-2.0%)", 18, h - 14);
     ctx.textAlign = "center";
     ctx.fillStyle = "#111113";
-    ctx.fillText("MID $148.20", midX, h - 14);
+    ctx.fillText(`MID $${simMid}`, midX, h - 14);
     ctx.textAlign = "right";
     ctx.fillStyle = "#6e6e73";
     ctx.fillText("ASKS (+2.0%)", w - 18, h - 14);
@@ -623,7 +670,26 @@
   requestAnimationFrame(drawDepthCanvas);
 
   /* ------------------------------------------------------------------------
-     9. Modal System (Dossier View & Confidential Mandate Submission)
+     9. Plain-English Primer Accordion
+     ------------------------------------------------------------------------ */
+
+  document.querySelectorAll("#primerAccordion .accordion-item").forEach((item) => {
+    const trigger = item.querySelector(".accordion-trigger");
+    trigger.addEventListener("click", () => {
+      const isOpen = item.classList.contains("is-open");
+      document.querySelectorAll("#primerAccordion .accordion-item").forEach((other) => {
+        other.classList.remove("is-open");
+        other.querySelector(".accordion-trigger").setAttribute("aria-expanded", "false");
+      });
+      if (!isOpen) {
+        item.classList.add("is-open");
+        trigger.setAttribute("aria-expanded", "true");
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------------------
+     10. Modal System (Dossier View & Confidential Mandate Submission)
      ------------------------------------------------------------------------ */
 
   function openModal() {
@@ -638,7 +704,7 @@
 
   function openDossierModal(item) {
     const isDesk = state.mode === "protocol";
-    modalEyebrow.textContent = `${item.id} // ${isDesk ? "DESK DOSSIER" : "PROTOCOL MANDATE"}`;
+    modalEyebrow.textContent = `${item.id} // ${isDesk ? "DESK DOSSIER" : "PRODUCT BRIEF"}`;
     modalTitle.textContent = item.name;
 
     modalBody.innerHTML = `
@@ -655,7 +721,7 @@
           <div class="spec-val" style="margin-top: 4px;">${item.uptime}</div>
         </div>
         <div class="dossier-cell">
-          <span class="spec-key">Infrastructure</span>
+          <span class="spec-key">Coverage</span>
           <div class="spec-val" style="margin-top: 4px;">${item.latency}</div>
         </div>
         <div class="dossier-cell">
@@ -664,7 +730,7 @@
         </div>
       </div>
       <div style="margin-bottom: 22px;">
-        <span class="spec-key" style="display:block; margin-bottom:8px;">Supported Solana Venues</span>
+        <span class="spec-key" style="display:block; margin-bottom:8px;">Supported Venues</span>
         <div class="chip-group">
           ${item.venues.map((v) => `<span class="chip is-selected" style="cursor:default;">${v}</span>`).join("")}
         </div>
@@ -687,30 +753,30 @@
 
   function openRequestFormModal(defaultRole = "protocol", targetEntity = "") {
     const isDeskRole = defaultRole === "desk";
-    modalEyebrow.textContent = isDeskRole ? "DESK ACCREDITATION" : "CONFIDENTIAL MANDATE BRIEF";
+    modalEyebrow.textContent = isDeskRole ? "PARTNER DESK INTAKE" : "CONFIDENTIAL PRODUCT BRIEF";
     modalTitle.textContent = targetEntity
       ? `Connect with ${targetEntity}`
       : isDeskRole
-        ? "Apply as a Liquidity Desk"
+        ? "Partner as a Market Maker"
         : "Request a Liquidity Match";
 
     modalBody.innerHTML = `
       <form class="form-grid" id="mandateForm">
         <div>
-          <label class="field-label" for="orgNameInput">${isDeskRole ? "Trading Desk Name" : "Protocol or Token Name"}</label>
+          <label class="field-label" for="orgNameInput">${isDeskRole ? "Market Making Firm Name" : "Web3 Product or Token Name"}</label>
           <input id="orgNameInput" class="field-input" type="text" required placeholder="${isDeskRole ? "e.g. Northstar Quantitative" : "e.g. Solis Protocol (SLS)"}" />
         </div>
         <div>
           <label class="field-label" for="contactInput">Work Email or Telegram Handle</label>
-          <input id="contactInput" class="field-input" type="text" required placeholder="founder@protocol.xyz or @handle" />
+          <input id="contactInput" class="field-input" type="text" required placeholder="founder@project.xyz or @handle" />
         </div>
         <div>
-          <label class="field-label" for="venueInput">Primary Solana Venues</label>
-          <input id="venueInput" class="field-input" type="text" value="Jupiter, Raydium, Phoenix" required />
+          <label class="field-label" for="venueInput">Primary Chains &amp; Exchanges</label>
+          <input id="venueInput" class="field-input" type="text" value="Solana, Base, Binance, Bybit" required />
         </div>
         <div>
           <label class="field-label" for="notesInput">Liquidity Target &amp; Notes</label>
-          <textarea id="notesInput" class="field-input" rows="3" placeholder="Target +/-2% depth, launch timeline, and preferred structure.">${targetEntity ? `Requesting introduction to ${targetEntity}.` : ""}</textarea>
+          <textarea id="notesInput" class="field-input" rows="3" placeholder="Target +/-2% depth, launch timeline, and preferred deal structure.">${targetEntity ? `Requesting introduction to ${targetEntity}.` : ""}</textarea>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:10px; margin-top: 6px;">
           <button type="button" class="btn btn-outline-dark btn-sm" id="formCancelBtn">Cancel</button>
@@ -733,7 +799,7 @@
           <p class="serial-tag">REFERENCE IDENTIFIER</p>
           <p class="confirmation-code">XP-2026-${refNum}</p>
           <p style="font-size: 0.9rem; color: var(--ink-dark-muted); line-height: 1.6; margin-bottom: 20px;">
-            Your confidential brief for <strong>${org}</strong> has been queued for desk verification. Expect shortlisted SLA terms within 24 hours.
+            Your confidential brief for <strong>${org}</strong> has been queued for verification. Expect shortlisted proposals within 24 hours.
           </p>
           <button type="button" class="btn btn-dark btn-sm" id="confirmDoneBtn">Return to XPLO</button>
         </div>
