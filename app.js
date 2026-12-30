@@ -1,12 +1,13 @@
 /* ==========================================================================
-   XPLO // Interactive Term-Sheet Preview, Cost Calculator, Matching Matrix
+   XPLO // Adaptive Header, Deal Strip, Cost Calculator, Orderbook & Matrix
+   Zero layout thrashing, off-screen canvas pause, butter-smooth scroll.
    ========================================================================== */
 
 (() => {
   "use strict";
 
   /* ------------------------------------------------------------------------
-     1. Interactive Hero Deal Structure Strip (Plain English, Zero Code)
+     1. Plain-English Deal Structure Strip Data
      ------------------------------------------------------------------------ */
 
   const SPEC_MODELS = {
@@ -130,27 +131,54 @@
   ];
 
   /* ------------------------------------------------------------------------
-     3. Scroll Progress (Zero Layout Thrashing) & Reveal
+     3. Zero-Lag Scroll Progress + Adaptive Black/White Header
      ------------------------------------------------------------------------ */
 
+  const siteHeader = document.getElementById("siteHeader");
   const scrollLine = document.getElementById("scrollLine");
-  let cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const bands = Array.from(document.querySelectorAll("section[data-band]"));
+
+  let cachedMaxScroll = 1;
+  let bandOffsets = [];
   let scrollTicking = false;
 
-  function updateMaxScroll() {
+  function cacheLayoutMetrics() {
     cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    bandOffsets = bands.map((sec) => ({
+      top: sec.offsetTop,
+      bottom: sec.offsetTop + sec.offsetHeight,
+      theme: sec.dataset.band
+    }));
   }
 
-  window.addEventListener("resize", updateMaxScroll, { passive: true });
+  function onScrollFrame() {
+    const y = window.scrollY;
+    if (scrollLine) {
+      scrollLine.style.transform = `scaleX(${Math.min(y / cachedMaxScroll, 1)})`;
+    }
+    const probe = y + 66;
+    let isLight = false;
+    for (let i = 0; i < bandOffsets.length; i++) {
+      const b = bandOffsets[i];
+      if (probe >= b.top && probe < b.bottom) {
+        isLight = b.theme === "light";
+        break;
+      }
+    }
+    siteHeader.classList.toggle("is-light", isLight);
+    scrollTicking = false;
+  }
+
+  window.addEventListener("load", cacheLayoutMetrics);
+  window.addEventListener("resize", cacheLayoutMetrics, { passive: true });
+  cacheLayoutMetrics();
+
   window.addEventListener(
     "scroll",
     () => {
-      if (scrollTicking || !scrollLine) return;
+      if (scrollTicking) return;
       scrollTicking = true;
-      requestAnimationFrame(() => {
-        scrollLine.style.transform = `scaleX(${Math.min(window.scrollY / cachedMaxScroll, 1)})`;
-        scrollTicking = false;
-      });
+      requestAnimationFrame(onScrollFrame);
     },
     { passive: true }
   );
@@ -169,7 +197,7 @@
   document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
   /* ------------------------------------------------------------------------
-     4. Hero Deal Structure Strip Tabs (Zero Code)
+     4. Hero Deal Structure Strip Tabs
      ------------------------------------------------------------------------ */
 
   const specSummaryTitle = document.getElementById("specSummaryTitle");
@@ -182,7 +210,7 @@
     specSummaryTitle.textContent = data.title;
     specSummaryDesc.textContent = data.desc;
     specStats.innerHTML = data.stats
-      .map((s) => `<div class="deal-stat-item"><span>${s.k}</span><strong>${s.v}</strong></div>`)
+      .map((s) => `<div class="deal-stat"><span>${s.k}</span><strong>${s.v}</strong></div>`)
       .join("");
   }
 
@@ -271,24 +299,6 @@
   let canvasDpr = 1;
   let rafId = null;
 
-  const CANVAS_THEMES = {
-    dark: {
-      bidFill: "rgba(237, 237, 237, 0.1)",
-      askFill: "rgba(237, 237, 237, 0.04)",
-      bidStroke: "#ededed",
-      askStroke: "#666666",
-      grid: "rgba(255, 255, 255, 0.06)"
-    },
-    light: {
-      bidFill: "rgba(17, 17, 17, 0.09)",
-      askFill: "rgba(17, 17, 17, 0.035)",
-      bidStroke: "#111111",
-      askStroke: "#888888",
-      grid: "rgba(17, 17, 17, 0.06)"
-    }
-  };
-  let activeCanvasTheme = CANVAS_THEMES.dark;
-
   function resizeDepthCanvas() {
     if (!depthCanvas) return;
     const rect = depthCanvas.getBoundingClientRect();
@@ -326,7 +336,6 @@
       return;
     }
     const ctx = depthCanvas.getContext("2d");
-    const c = activeCanvasTheme;
 
     ctx.save();
     ctx.scale(canvasDpr, canvasDpr);
@@ -343,7 +352,7 @@
 
     ctx.clearRect(0, 0, w, h);
 
-    ctx.strokeStyle = c.grid;
+    ctx.strokeStyle = "rgba(17, 17, 19, 0.07)";
     ctx.lineWidth = 1;
     for (let i = 0; i <= 3; i++) {
       const y = padTop + (chartH / 3) * i;
@@ -368,10 +377,10 @@
     }
     ctx.lineTo(12, h - padBottom);
     ctx.closePath();
-    ctx.fillStyle = c.bidFill;
+    ctx.fillStyle = "rgba(17, 17, 19, 0.1)";
     ctx.fill();
-    ctx.strokeStyle = c.bidStroke;
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#111113";
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
     ctx.beginPath();
@@ -386,15 +395,15 @@
     }
     ctx.lineTo(w - 12, h - padBottom);
     ctx.closePath();
-    ctx.fillStyle = c.askFill;
+    ctx.fillStyle = "rgba(17, 17, 19, 0.045)";
     ctx.fill();
-    ctx.strokeStyle = c.askStroke;
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "#6e6e75";
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
     ctx.save();
     ctx.setLineDash([3, 3]);
-    ctx.strokeStyle = c.askStroke;
+    ctx.strokeStyle = "#111113";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(midX, padTop);
@@ -402,15 +411,15 @@
     ctx.stroke();
     ctx.restore();
 
-    ctx.fillStyle = c.askStroke;
+    ctx.fillStyle = "#6e6e75";
     ctx.font = '10px "Geist Mono", monospace';
     ctx.textAlign = "left";
     ctx.fillText("BIDS (-2%)", 12, h - 10);
     ctx.textAlign = "center";
-    ctx.fillStyle = c.bidStroke;
+    ctx.fillStyle = "#111113";
     ctx.fillText("MID", midX, h - 10);
     ctx.textAlign = "right";
-    ctx.fillStyle = c.askStroke;
+    ctx.fillStyle = "#6e6e75";
     ctx.fillText("ASKS (+2%)", w - 12, h - 10);
 
     ctx.restore();
@@ -491,9 +500,9 @@
             <div class="cell-mono">${item.modelLabel}</div>
             <div class="cell-mono-muted">${item.sla}</div>
           </div>
-          <div class="fit-badge">${item.fit}%</div>
+          <div class="fit-score">${item.fit}%</div>
           <div>
-            <button type="button" class="btn btn-secondary row-action-btn" data-target="${item.name}">
+            <button type="button" class="btn btn-black btn-sm row-action-btn" data-target="${item.name}">
               ${matrixState.mode === "products" ? "Request Intro" : "Express Interest"}
             </button>
           </div>
@@ -507,19 +516,25 @@
         openIntakeModal(matrixState.mode === "products" ? "product" : "desk", btn.dataset.target);
       });
     });
+
+    cacheLayoutMetrics();
   }
 
   modeProductsBtn.addEventListener("click", () => {
     matrixState.mode = "products";
     modeProductsBtn.classList.add("is-active");
+    modeProductsBtn.setAttribute("aria-selected", "true");
     modeDesksBtn.classList.remove("is-active");
+    modeDesksBtn.setAttribute("aria-selected", "false");
     renderMatrix();
   });
 
   modeDesksBtn.addEventListener("click", () => {
     matrixState.mode = "desks";
     modeDesksBtn.classList.add("is-active");
+    modeDesksBtn.setAttribute("aria-selected", "true");
     modeProductsBtn.classList.remove("is-active");
+    modeProductsBtn.setAttribute("aria-selected", "false");
     renderMatrix();
   });
 
@@ -550,7 +565,7 @@
   renderMatrix();
 
   /* ------------------------------------------------------------------------
-     8. FAQ Accordion & Theme Switcher
+     8. FAQ Accordion
      ------------------------------------------------------------------------ */
 
   document.querySelectorAll(".faq-item").forEach((item) => {
@@ -565,21 +580,9 @@
         item.classList.add("is-open");
         btn.setAttribute("aria-expanded", "true");
       }
+      setTimeout(cacheLayoutMetrics, 320);
     });
   });
-
-  const themeDarkBtn = document.getElementById("themeDarkBtn");
-  const themeLightBtn = document.getElementById("themeLightBtn");
-
-  function setTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-    activeCanvasTheme = CANVAS_THEMES[theme] || CANVAS_THEMES.dark;
-    themeDarkBtn.classList.toggle("is-active", theme === "dark");
-    themeLightBtn.classList.toggle("is-active", theme === "light");
-  }
-
-  themeDarkBtn.addEventListener("click", () => setTheme("dark"));
-  themeLightBtn.addEventListener("click", () => setTheme("light"));
 
   /* ------------------------------------------------------------------------
      9. Confidential Intake Modal
@@ -624,8 +627,8 @@
           <textarea id="notesInput" class="field-input" rows="3" placeholder="Retainer vs. token loan, launch timing, target depth.">${target ? `Interested in ${target}.` : ""}</textarea>
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
-          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary">Send Brief</button>
+          <button type="button" class="btn btn-outline-light btn-sm" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-black btn-sm">Send Brief</button>
         </div>
       </form>
     `;
@@ -641,11 +644,11 @@
       modalKicker.textContent = "Received";
       modalTitle.textContent = `Reference XP-${ref}`;
       modalBody.innerHTML = `
-        <p style="font-size: 0.9rem; color: var(--fg-muted); line-height: 1.6; margin-bottom: 20px;">
+        <p style="font-size: 0.92rem; color: var(--ink-on-light-muted); line-height: 1.6; margin-bottom: 20px;">
           Your confidential intake for <strong>${org}</strong> has been logged. We will reach out via your provided Telegram or email to confirm scope before any introduction is made.
         </p>
         <div style="display:flex; justify-content:flex-end;">
-          <button type="button" class="btn btn-primary" id="doneModalBtn">Done</button>
+          <button type="button" class="btn btn-black btn-sm" id="doneModalBtn">Done</button>
         </div>
       `;
       document.getElementById("doneModalBtn").addEventListener("click", closeModal);
@@ -662,7 +665,7 @@
 
   document.getElementById("navBriefBtn").addEventListener("click", () => openIntakeModal("product"));
   document.getElementById("navDeskBtn").addEventListener("click", () => openIntakeModal("desk"));
-  document.getElementById("heroBriefBtn").addEventListener("click", () => openIntakeModal("product"));
+  document.getElementById("heroDeskBtn").addEventListener("click", () => openIntakeModal("desk"));
   document.getElementById("ctaBriefBtn").addEventListener("click", () => openIntakeModal("product"));
   document.getElementById("ctaDeskBtn").addEventListener("click", () => openIntakeModal("desk"));
 })();
