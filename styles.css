@@ -489,7 +489,7 @@ a {
 
 .deal-strip-body {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
+  grid-template-columns: 1.12fr 1.08fr;
   gap: 24px;
   padding: 24px 28px;
   align-items: center;
@@ -510,8 +510,8 @@ a {
 
 .deal-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  gap: 16px;
   border-left: 1px solid var(--line-dark);
   padding-left: 24px;
 }
@@ -523,13 +523,15 @@ a {
   text-transform: uppercase;
   color: var(--ink-on-dark-subtle);
   margin-bottom: 4px;
+  white-space: nowrap;
 }
 
 .deal-stat strong {
   font-family: var(--font-mono);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 500;
   color: var(--ink-on-dark);
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -1339,5 +1341,14 @@ a {
 @media (max-width: 680px) {
   .nav-links {
     display: none;
+  }
+
+  .btn-nav-secondary {
+    display: none;
+  }
+
+  .deal-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 }

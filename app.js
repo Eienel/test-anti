@@ -21,7 +21,7 @@
       ]
     },
     loan: {
-      title: "Token Loan + Call Option",
+      title: "Token Loan + Option",
       desc: "No upfront monthly cash fee. You lend a small slice of token supply for 12 to 24 months, and the market maker brings its own stablecoin liquidity.",
       stats: [
         { k: "Loan Size", v: "0.5% - 2.0%" },
@@ -248,9 +248,10 @@
   function updateCalculator() {
     const fdvM = parseFloat(fdvSlider.value);
     const mult = parseFloat(multSlider.value);
+    const multLabel = `${Number.isInteger(mult) ? mult.toFixed(1) : mult}x`;
 
     fdvReadout.textContent = `$${fdvM}M`;
-    multReadout.textContent = `${mult.toFixed(2).replace(/\.00$/, ".0")}x`;
+    multReadout.textContent = multLabel;
 
     const retainer12Mo = 96000;
     const loanValueAtLaunch = fdvM * 1_000_000 * 0.015;
@@ -268,10 +269,10 @@
     } else if (optionUpsideCost > retainer12Mo) {
       const diff = optionUpsideCost - retainer12Mo;
       loanSubEl.textContent = "Surrendered token upside";
-      calcTakeaway.textContent = `At ${mult}x, the 1.5% call option costs ${fmtUSD(diff)} more in surrendered upside than paying a $96,000 annual retainer.`;
+      calcTakeaway.textContent = `At ${multLabel}, the 1.5% call option costs ${fmtUSD(diff)} more in surrendered upside than paying a $96,000 annual retainer.`;
     } else {
       loanSubEl.textContent = "Surrendered token upside";
-      calcTakeaway.textContent = `At ${mult}x, option upside (${fmtUSD(optionUpsideCost)}) stays below the $96,000 annual retainer cost.`;
+      calcTakeaway.textContent = `At ${multLabel}, option upside (${fmtUSD(optionUpsideCost)}) stays below the $96,000 annual retainer cost.`;
     }
   }
 
