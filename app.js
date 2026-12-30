@@ -94,6 +94,16 @@
       venues: ["Hyperliquid", "Binance", "Bybit", "Uniswap"],
       modelLabel: "Retainer / Hybrid",
       sla: "24/7 tight spreads"
+    },
+    {
+      id: "DESK-F",
+      name: "Prediction Markets & Event-Contract Desk",
+      sub: "Continuous Yes/No binary quoting, outcome hedging, and automated event liquidity.",
+      networks: ["prediction", "evm", "solana"],
+      models: ["retainer", "hybrid"],
+      venues: ["Event CLOBs", "Uniswap", "Jupiter"],
+      modelLabel: "Retainer / Rebate",
+      sla: "Binary & multi-outcome"
     }
   ];
 
@@ -127,6 +137,16 @@
       venues: ["Uniswap", "Jupiter", "Binance"],
       modelLabel: "Monthly Retainer",
       sla: "Target: 0.03% peg band"
+    },
+    {
+      id: "BRIEF-04",
+      name: "On-Chain Prediction Market",
+      sub: "Seeking quoting desks to seed binary sports, macro, and crypto event orderbooks.",
+      networks: ["prediction", "solana", "evm"],
+      models: ["retainer", "hybrid"],
+      venues: ["Event CLOBs", "Jupiter"],
+      modelLabel: "Retainer + Maker Rebate",
+      sla: "Target: 50+ active markets"
     }
   ];
 
@@ -627,9 +647,10 @@
           <label class="field-label" for="notesInput">Preferred Deal Model &amp; Notes</label>
           <textarea id="notesInput" class="field-input" rows="3" placeholder="Retainer vs. token loan, launch timing, target depth.">${target ? `Interested in ${target}.` : ""}</textarea>
         </div>
+        <p id="formErrorMsg" style="display:none; font-size:0.82rem; color:#b91c1c;"></p>
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
           <button type="button" class="btn btn-outline-light btn-sm" id="cancelModalBtn">Cancel</button>
-          <button type="submit" class="btn btn-black btn-sm">Send Brief</button>
+          <button type="submit" class="btn btn-black btn-sm" id="submitBriefBtn">Send Brief</button>
         </div>
       </form>
     `;
@@ -638,21 +659,54 @@
     document.body.style.overflow = "hidden";
 
     document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
-    document.getElementById("intakeForm").addEventListener("submit", (e) => {
+    document.getElementById("intakeForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const org = document.getElementById("orgInput").value.trim();
-      const ref = Math.floor(1000 + Math.random() * 9000);
-      modalKicker.textContent = "Received";
-      modalTitle.textContent = `Reference XP-${ref}`;
-      modalBody.innerHTML = `
-        <p style="font-size: 0.92rem; color: var(--ink-on-light-muted); line-height: 1.6; margin-bottom: 20px;">
-          Your confidential intake for <strong>${org}</strong> has been logged. We will reach out via your provided Telegram or email to confirm scope before any introduction is made.
-        </p>
-        <div style="display:flex; justify-content:flex-end;">
-          <button type="button" class="btn btn-black btn-sm" id="doneModalBtn">Done</button>
-        </div>
-      `;
-      document.getElementById("doneModalBtn").addEventListener("click", closeModal);
+      const contact = document.getElementById("contactInput").value.trim();
+      const venues = document.getElementById("venuesInput").value.trim();
+      const notes = document.getElementById("notesInput").value.trim();
+      const submitBtn = document.getElementById("submitBriefBtn");
+      const errorEl = document.getElementById("formErrorMsg");
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Sending...";
+      errorEl.style.display = "none";
+
+      try {
+        const res = await fetch("/api/intake", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            role: isDesk ? "desk" : "product",
+            org,
+            contact,
+            venues,
+            notes,
+            target
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Submission failed. Please try again.");
+        }
+
+        modalKicker.textContent = "Received";
+        modalTitle.textContent = `Reference ${data.referenceId}`;
+        modalBody.innerHTML = `
+          <p style="font-size: 0.92rem; color: var(--ink-on-light-muted); line-height: 1.6; margin-bottom: 20px;">
+            Your confidential intake for <strong>${org}</strong> has been logged. We will reach out via <strong>${contact}</strong> to confirm scope before any introduction is made.
+          </p>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="button" class="btn btn-black btn-sm" id="doneModalBtn">Done</button>
+          </div>
+        `;
+        document.getElementById("doneModalBtn").addEventListener("click", closeModal);
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Send Brief";
+        errorEl.textContent = err.message || "Unable to send brief right now. Please try again.";
+        errorEl.style.display = "block";
+      }
     });
   }
 
