@@ -139,17 +139,27 @@
   ];
 
   /* ------------------------------------------------------------------------
-     3. Scroll Progress & Reveal
+     3. Scroll Progress (Zero Layout Thrashing) & Reveal
      ------------------------------------------------------------------------ */
 
   const scrollLine = document.getElementById("scrollLine");
+  let cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  let scrollTicking = false;
+
+  function updateMaxScroll() {
+    cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  }
+
+  window.addEventListener("resize", updateMaxScroll, { passive: true });
   window.addEventListener(
     "scroll",
     () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (scrollLine && max > 0) {
-        scrollLine.style.transform = `scaleX(${Math.min(window.scrollY / max, 1)})`;
-      }
+      if (scrollTicking || !scrollLine) return;
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        scrollLine.style.transform = `scaleX(${Math.min(window.scrollY / cachedMaxScroll, 1)})`;
+        scrollTicking = false;
+      });
     },
     { passive: true }
   );
@@ -163,7 +173,7 @@
         }
       });
     },
-    { threshold: 0.12 }
+    { threshold: 0.08 }
   );
   document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
 
@@ -223,11 +233,10 @@
     fdvReadout.textContent = `$${fdvM}M`;
     multReadout.textContent = `${mult.toFixed(2).replace(/\.00$/, ".0")}x`;
 
-    const retainer12Mo = 96000; // $8k/mo representative mid-tier retainer
-    const loanValueAtLaunch = fdvM * 1_000_000 * 0.015; // 1.5% supply loaned
+    const retainer12Mo = 96000;
+    const loanValueAtLaunch = fdvM * 1_000_000 * 0.015;
     const strikeMult = 1.5;
 
-    // If outcome > strikeMult, desk exercises option and captures (mult - strikeMult) * loanValueAtLaunch
     const optionUpsideCost = mult > strikeMult ? loanValueAtLaunch * (mult - strikeMult) : 0;
 
     retainerCostEl.textContent = fmtUSD(retainer12Mo);
@@ -252,7 +261,7 @@
   updateCalculator();
 
   /* ------------------------------------------------------------------------
-     6. Monochrome Orderbook Depth Visualizer
+     6. Monochrome Orderbook Depth Visualizer (Paused Off-Screen, Zero Reflow)
      ------------------------------------------------------------------------ */
 
   const depthCanvas = document.getElementById("depthCanvas");
@@ -265,6 +274,42 @@
   let blend = 1;
   let targetBlend = 1;
   let phase = 0;
+  let canvasVisible = false;
+  let canvasW = 0;
+  let canvasH = 0;
+  let canvasDpr = 1;
+  let rafId = null;
+
+  const CANVAS_THEMES = {
+    dark: {
+      bidFill: "rgba(237, 237, 237, 0.1)",
+      askFill: "rgba(237, 237, 237, 0.04)",
+      bidStroke: "#ededed",
+      askStroke: "#666666",
+      grid: "rgba(255, 255, 255, 0.06)"
+    },
+    light: {
+      bidFill: "rgba(17, 17, 17, 0.09)",
+      askFill: "rgba(17, 17, 17, 0.035)",
+      bidStroke: "#111111",
+      askStroke: "#888888",
+      grid: "rgba(17, 17, 17, 0.06)"
+    }
+  };
+  let activeCanvasTheme = CANVAS_THEMES.dark;
+
+  function resizeDepthCanvas() {
+    if (!depthCanvas) return;
+    const rect = depthCanvas.getBoundingClientRect();
+    canvasDpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvasW = rect.width;
+    canvasH = rect.height;
+    depthCanvas.width = Math.floor(canvasW * canvasDpr);
+    depthCanvas.height = Math.floor(canvasH * canvasDpr);
+  }
+
+  window.addEventListener("resize", resizeDepthCanvas, { passive: true });
+  resizeDepthCanvas();
 
   function setBookMode(mode) {
     targetBlend = mode === "post" ? 1 : 0;
@@ -285,27 +330,18 @@
   bookPostBtn.addEventListener("click", () => setBookMode("post"));
 
   function drawDepth() {
-    if (!depthCanvas) return;
-    const ctx = depthCanvas.getContext("2d");
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = depthCanvas.getBoundingClientRect();
-    if (depthCanvas.width !== Math.floor(rect.width * dpr) || depthCanvas.height !== Math.floor(rect.height * dpr)) {
-      depthCanvas.width = Math.floor(rect.width * dpr);
-      depthCanvas.height = Math.floor(rect.height * dpr);
+    if (!depthCanvas || !canvasVisible) {
+      rafId = null;
+      return;
     }
-
-    const styles = getComputedStyle(document.documentElement);
-    const bidFill = styles.getPropertyValue("--canvas-bid-fill").trim();
-    const askFill = styles.getPropertyValue("--canvas-ask-fill").trim();
-    const bidStroke = styles.getPropertyValue("--canvas-bid-stroke").trim();
-    const askStroke = styles.getPropertyValue("--canvas-ask-stroke").trim();
-    const gridColor = styles.getPropertyValue("--canvas-grid").trim();
+    const ctx = depthCanvas.getContext("2d");
+    const c = activeCanvasTheme;
 
     ctx.save();
-    ctx.scale(dpr, dpr);
+    ctx.scale(canvasDpr, canvasDpr);
 
-    const w = rect.width;
-    const h = rect.height;
+    const w = canvasW;
+    const h = canvasH;
     const padTop = 20;
     const padBottom = 30;
     const chartH = h - padTop - padBottom;
@@ -316,7 +352,7 @@
 
     ctx.clearRect(0, 0, w, h);
 
-    ctx.strokeStyle = gridColor;
+    ctx.strokeStyle = c.grid;
     ctx.lineWidth = 1;
     for (let i = 0; i <= 3; i++) {
       const y = padTop + (chartH / 3) * i;
@@ -327,9 +363,8 @@
     }
 
     const halfSpread = (1 - blend) * (w * 0.1) + blend * (w * 0.012);
-    const steps = 36;
+    const steps = 32;
 
-    // Bids
     ctx.beginPath();
     ctx.moveTo(midX - halfSpread, h - padBottom);
     for (let i = 0; i <= steps; i++) {
@@ -342,13 +377,12 @@
     }
     ctx.lineTo(12, h - padBottom);
     ctx.closePath();
-    ctx.fillStyle = bidFill;
+    ctx.fillStyle = c.bidFill;
     ctx.fill();
-    ctx.strokeStyle = bidStroke;
+    ctx.strokeStyle = c.bidStroke;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Asks
     ctx.beginPath();
     ctx.moveTo(midX + halfSpread, h - padBottom);
     for (let i = 0; i <= steps; i++) {
@@ -361,16 +395,15 @@
     }
     ctx.lineTo(w - 12, h - padBottom);
     ctx.closePath();
-    ctx.fillStyle = askFill;
+    ctx.fillStyle = c.askFill;
     ctx.fill();
-    ctx.strokeStyle = askStroke;
+    ctx.strokeStyle = c.askStroke;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Midline
     ctx.save();
     ctx.setLineDash([3, 3]);
-    ctx.strokeStyle = askStroke;
+    ctx.strokeStyle = c.askStroke;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(midX, padTop);
@@ -378,22 +411,34 @@
     ctx.stroke();
     ctx.restore();
 
-    ctx.fillStyle = askStroke;
+    ctx.fillStyle = c.askStroke;
     ctx.font = '10px "Geist Mono", monospace';
     ctx.textAlign = "left";
     ctx.fillText("BIDS (-2%)", 12, h - 10);
     ctx.textAlign = "center";
-    ctx.fillStyle = bidStroke;
+    ctx.fillStyle = c.bidStroke;
     ctx.fillText("MID", midX, h - 10);
     ctx.textAlign = "right";
-    ctx.fillStyle = askStroke;
+    ctx.fillStyle = c.askStroke;
     ctx.fillText("ASKS (+2%)", w - 12, h - 10);
 
     ctx.restore();
-    requestAnimationFrame(drawDepth);
+    rafId = requestAnimationFrame(drawDepth);
   }
 
-  requestAnimationFrame(drawDepth);
+  if (depthCanvas) {
+    const canvasObserver = new IntersectionObserver(
+      (entries) => {
+        canvasVisible = entries[0].isIntersecting;
+        if (canvasVisible && !rafId) {
+          resizeDepthCanvas();
+          rafId = requestAnimationFrame(drawDepth);
+        }
+      },
+      { threshold: 0.05 }
+    );
+    canvasObserver.observe(depthCanvas);
+  }
 
   /* ------------------------------------------------------------------------
      7. Matching Matrix Filtering & Rendering
@@ -537,6 +582,7 @@
 
   function setTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
+    activeCanvasTheme = CANVAS_THEMES[theme] || CANVAS_THEMES.dark;
     themeDarkBtn.classList.toggle("is-active", theme === "dark");
     themeLightBtn.classList.toggle("is-active", theme === "light");
   }
